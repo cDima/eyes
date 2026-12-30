@@ -17,25 +17,39 @@ enum EmotionId : uint8_t {
     EMO_DIZZY     = 4,
     EMO_SLEEPY    = 5,
     EMO_SURPRISED = 6,
-    EMO_COUNT     = 7
+    EMO_PEEK      = 7,  // Phase 2: "Don't Wake Me" suspicious one-eye crack open
+    EMO_COUNT     = 8
 };
 
 enum EyeColorId : uint8_t {
-    COLOR_YELLOW_GREEN = 0,  // Classic Grinchy neon charteuse
-    COLOR_WARM_AMBER   = 1,  // Max-type Pup warm golden amber
-    COLOR_ICE_CYAN     = 2,  // Orbit minimal cyber cyan
-    COLOR_CRIMSON      = 3,  // Fiery crimson red
-    COLOR_LAVENDER     = 4,  // Soft plasma lavender
-    COLOR_PURE_WHITE   = 5,  // Crisp high-contrast OLED white
+    COLOR_YELLOW_GREEN = 0,
+    COLOR_WARM_AMBER   = 1,
+    COLOR_ICE_CYAN     = 2,
+    COLOR_CRIMSON      = 3,
+    COLOR_LAVENDER     = 4,
+    COLOR_PURE_WHITE   = 5,
     COLOR_COUNT        = 6
 };
 
 enum BrightnessMode : uint8_t {
-    BRIGHT_LOW  = 0,
-    BRIGHT_MED  = 1,
-    BRIGHT_HIGH = 2,
-    BRIGHT_AUTO = 3,
+    BRIGHT_LOW   = 0,
+    BRIGHT_MED   = 1,
+    BRIGHT_HIGH  = 2,
+    BRIGHT_AUTO  = 3,
     BRIGHT_COUNT = 4
+};
+
+enum MicSensitivity : uint8_t {
+    MIC_LOW   = 0,
+    MIC_MED   = 1,
+    MIC_HIGH  = 2,
+    MIC_COUNT = 3
+};
+
+enum UtilityTab : uint8_t {
+    UTIL_CLOCK    = 0,
+    UTIL_POMODORO = 1,
+    UTIL_COUNT    = 2
 };
 
 struct EyeColorDef {
@@ -49,16 +63,23 @@ struct AppSettings {
     CharacterId    character      = CHAR_GRINCHY;
     EyeColorId     colorId        = COLOR_YELLOW_GREEN;
     bool           soundEnabled   = true;
-    uint8_t        volume         = 75;          // 0..100
+    uint8_t        volume         = 75;
     BrightnessMode brightnessMode = BRIGHT_HIGH;
     bool           emotionLocked  = false;
     EmotionId      lockedEmotion  = EMO_IDLE;
+
+    // Phase 2 persistent preferences
+    bool           micEnabled     = true;
+    MicSensitivity micSensitivity = MIC_MED;
+    UtilityTab     utilityTab     = UTIL_CLOCK;
+    bool           espNowEnabled  = false; // Strictly OFF by default (100% offline!)
 };
 
 extern const EyeColorDef kEyeColors[COLOR_COUNT];
 extern const char *kCharacterNames[CHAR_COUNT];
 extern const char *kEmotionNames[EMO_COUNT];
 extern const char *kBrightnessNames[BRIGHT_COUNT];
+extern const char *kMicSensNames[MIC_COUNT];
 
 void settingsLoad(AppSettings &s);
 void settingsSave(const AppSettings &s);

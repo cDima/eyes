@@ -4,6 +4,8 @@
 #include "settings.h"
 #include "hardware_hal.h"
 #include "eye_engine.h"
+#include "utility_modes.h"
+#include "espnow_buddy.h"
 
 enum MenuPage : uint8_t {
     MENU_CLOSED     = 0,
@@ -11,7 +13,8 @@ enum MenuPage : uint8_t {
     MENU_EMOTIONS   = 2,
     MENU_COLORS     = 3,
     MENU_AUDIO_DISP = 4,
-    MENU_DEBUG      = 5,
+    MENU_MIC_SOCIAL = 5, // Phase 2: ES7210 Mic Reactivity & ESP-NOW Desk Buddy
+    MENU_DEBUG      = 6,
 };
 
 struct MenuState {
@@ -23,7 +26,8 @@ bool menuIsOpen(const MenuState &m);
 void menuOpen(MenuState &m, uint32_t nowMs);
 void menuClose(MenuState &m);
 
-// Returns true if settings changed (caller should persist NVS & update brightness/audio)
-bool menuHandleInput(MenuState &m, AppSettings &cfg, EyeEngineState &eye, const HardwareState &hw, uint32_t nowMs);
+bool menuHandleInput(MenuState &m, AppSettings &cfg, EyeEngineState &eye,
+                     AppScreenMode &screenMode, const HardwareState &hw, uint32_t nowMs);
 
-void menuRender(Arduino_GFX *canvas, const MenuState &m, const AppSettings &cfg, const HardwareState &hw, float fps);
+void menuRender(Arduino_GFX *canvas, const MenuState &m, const AppSettings &cfg,
+                const HardwareState &hw, const BuddyStatus &buddy, float fps);

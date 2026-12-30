@@ -13,26 +13,32 @@ static XPowersAXP2101 s_pmu;
 static SensorQMI8658  s_imu;
 static TouchDrvCST92xx s_touch;
 
-// Touch gesture recognizer state
-static bool     s_wasDown         = false;
-static uint32_t s_downMs          = 0;
-static int16_t  s_startX          = 0;
-static int16_t  s_startY          = 0;
-static int16_t  s_lastX           = 0;
-static int16_t  s_lastY           = 0;
-static uint32_t s_lastTapMs       = 0;
-static bool     s_pendingSingleTap = false;
-static int16_t  s_pendingTapX     = 233;
-static int16_t  s_pendingTapY     = 233;
+// Touch multi-tap (single / double / triple) & swipe recognizer
+static bool     s_wasDown       = false;
+static uint32_t s_downMs        = 0;
+static int16_t  s_startX        = 0;
+static int16_t  s_startY        = 0;
+static int16_t  s_lastX         = 0;
+static int16_t  s_lastY         = 0;
+static uint8_t  s_tapCount      = 0;
+static uint32_t s_lastTapMs     = 0;
+static int16_t  s_pendingTapX   = 233;
+static int16_t  s_pendingTapY   = 233;
 
-// Shake & polling timers
-static uint32_t s_lastPmuPollMs   = 0;
-static uint32_t s_lastImuPollMs   = 0;
-static uint32_t s_lastShakeMs     = 0;
-static bool     s_prevPwrPressed  = false;
+// IMU shake, spin & desk-knock state
+static uint32_t s_lastPmuPollMs = 0;
+static uint32_t s_lastImuPollMs = 0;
+static uint32_t s_lastShakeMs   = 0;
+static uint32_t s_lastBumpMs    = 0;
+static float    s_shakeEnergy   = 0.0f;
+static bool     s_prevPwrPressed = false;
 
 static inline uint8_t bcdToDec(uint8_t bcd) {
     return ((bcd >> 4) * 10) + (bcd & 0x0F);
+}
+
+static inline uint8_t decToBcd(uint8_t dec) {
+    return ((dec / 10) << 4) | (dec % 10);
 }
 
 static void initI2cTable(HardwareState &hw) {
@@ -56,37 +62,52 @@ void halScanI2c(HardwareState &hw) {
         Wire.beginTransmission(hw.i2cDevices[i].addr);
         bool ok = (Wire.endTransmission() == 0);
         hw.i2cDevices[i].present = ok;
-        if (ok) {
-            hw.i2cFoundCount++;
-        }
+        if (ok) hw.i2cFoundCount++;
     }
 }
 
 static bool readTca9554PwrButton() {
     Wire.beginTransmission(I2C_ADDR_TCA9554);
-    Wire.write(0x00); // Input Port register
-    if (Wire.endTransmission(false) != 0) {
-        return false;
-    }
-    if (Wire.requestFrom(static_cast<uint8_t>(I2C_ADDR_TCA9554), static_cast<uint8_t>(1)) != 1) {
-        return false;
-    }
-    uint8_t val = Wire.read();
-    return ((val >> TCA9554_PWR_BIT) & 0x01) != 0;
+    Wire.write(0x00);
+    if (Wire.endTransmission(false) != 0) return false;
+    if (Wire.requestFrom(static_cast<uint8_t>(I2C_ADDR_TCA9554), static_cast<uint8_t>(1)) != 1) return false;
+    return ((Wire.read() >> TCA9554_PWR_BIT) & 0x01) != 0;
 }
 
-static void pollRtc(HardwareState &hw) {
+static void pollRtc(HardwareState &hw, uint32_t nowMs) {
+    if (!hw.rtcOnline) {
+        // Monotonic fallback clock when running without RTC hardware
+        uint32_t totalSec = (12UL * 3600UL) + (nowMs / 1000UL);
+        hw.rtcHour   = (totalSec / 3600UL) % 24;
+        hw.rtcMinute = (totalSec / 60UL) % 60;
+        hw.rtcSecond = totalSec % 60;
+        return;
+    }
+    Wire.beginTransmission(I2C_ADDR_PCF85063);
+    Wire.write(0x04);
+    if (Wire.endTransmission(false) != 0) return;
+    if (Wire.requestFrom(static_cast<uint8_t>(I2C_ADDR_PCF85063), static_cast<uint8_t>(3)) != 3) return;
+    uint8_t sRaw = Wire.read() & 0x7F;
+    uint8_t mRaw = Wire.read() & 0x7F;
+    uint8_t hRaw = Wire.read() & 0x3F;
+    hw.rtcSecond = min(static_cast<uint8_t>(59), bcdToDec(sRaw));
+    hw.rtcMinute = min(static_cast<uint8_t>(59), bcdToDec(mRaw));
+    hw.rtcHour   = min(static_cast<uint8_t>(23), bcdToDec(hRaw));
+}
+
+void halSetRtcTime(HardwareState &hw, uint8_t hour, uint8_t minute) {
+    hour %= 24;
+    minute %= 60;
+    hw.rtcHour = hour;
+    hw.rtcMinute = minute;
+    hw.rtcSecond = 0;
     if (!hw.rtcOnline) return;
     Wire.beginTransmission(I2C_ADDR_PCF85063);
     Wire.write(0x04); // Seconds register
-    if (Wire.endTransmission(false) != 0) return;
-    if (Wire.requestFrom(static_cast<uint8_t>(I2C_ADDR_PCF85063), static_cast<uint8_t>(3)) != 3) return;
-    uint8_t sec = Wire.read() & 0x7F;
-    uint8_t min = Wire.read() & 0x7F;
-    uint8_t hr  = Wire.read() & 0x3F;
-    hw.rtcSecond = bcdToDec(sec);
-    hw.rtcMinute = bcdToDec(min);
-    hw.rtcHour   = bcdToDec(hr);
+    Wire.write(0x00); // Reset seconds
+    Wire.write(decToBcd(minute));
+    Wire.write(decToBcd(hour));
+    Wire.endTransmission();
 }
 
 static void pollPmu(HardwareState &hw) {
@@ -100,29 +121,61 @@ static void pollPmu(HardwareState &hw) {
 }
 
 static void pollImu(HardwareState &hw, uint32_t nowMs) {
-    hw.shakeTriggered = false;
+    hw.shakeTriggered     = false;
+    hw.smallBumpTriggered = false;
+    hw.bigBumpTriggered   = false;
     if (!hw.imuOnline) return;
 
     float ax = 0.0f, ay = 0.0f, az = 1.0f;
-    if (s_imu.getAccelerometer(ax, ay, az)) {
+    bool gotAcc = s_imu.getAccelerometer(ax, ay, az);
+    float gx = 0.0f, gy = 0.0f, gz = 0.0f;
+    bool gotGyr = s_imu.getGyroscope(gx, gy, gz);
+
+    if (gotGyr) {
+        hw.gyroX   = gx;
+        hw.gyroY   = gy;
+        hw.gyroZ   = gz;
+        hw.gyroMag = sqrtf(gx * gx + gy * gy + gz * gz);
+    }
+
+    if (gotAcc) {
         hw.accelX = ax;
         hw.accelY = ay;
         hw.accelZ = az;
 
-        // Smooth tilt vector for natural gravity-tracking eye pupils
-        float targetX = constrain(ax * 1.15f, -1.0f, 1.0f);
-        float targetY = constrain(ay * 1.15f, -1.0f, 1.0f);
-        hw.tiltX += (targetX - hw.tiltX) * 0.22f;
-        hw.tiltY += (targetY - hw.tiltY) * 0.22f;
+        // Smooth gravity vector for natural pupil tilt tracking (also works on Rocker Base!)
+        float targetX = constrain(ax * 1.25f, -1.0f, 1.0f);
+        float targetY = constrain(ay * 1.25f, -1.0f, 1.0f);
+        hw.tiltX += (targetX - hw.tiltX) * 0.24f;
+        hw.tiltY += (targetY - hw.tiltY) * 0.24f;
 
-        // Shake detection: deviation from 1.0 G gravity vector
         float mag = sqrtf(ax * ax + ay * ay + az * az);
         float deltaG = fabsf(mag - 1.0f);
         hw.shakeMagnitude = hw.shakeMagnitude * 0.72f + deltaG * 0.28f;
 
-        if (deltaG > 1.35f && (nowMs - s_lastShakeMs) > 2200) {
+        // Sustained shake or rapid spin triggers Shake-to-Snowglobe / Dizzy / 8-Ball Roll
+        if (deltaG > 0.75f || hw.gyroMag > 240.0f) {
+            s_shakeEnergy += deltaG * 0.65f + (hw.gyroMag / 450.0f);
+        } else {
+            s_shakeEnergy *= 0.80f;
+        }
+
+        if ((deltaG > 1.30f || s_shakeEnergy > 2.1f || hw.gyroMag > 310.0f) &&
+            (nowMs - s_lastShakeMs) > 2000) {
             hw.shakeTriggered = true;
+            s_shakeEnergy = 0.0f;
             s_lastShakeMs = nowMs;
+            s_lastBumpMs  = nowMs;
+        }
+        // Desk-knock bump detection (small vs big bump with 900ms debounce)
+        else if ((nowMs - s_lastBumpMs) > 900 && (nowMs - s_lastShakeMs) > 1200) {
+            if (deltaG >= 0.72f) {
+                hw.bigBumpTriggered = true;
+                s_lastBumpMs = nowMs;
+            } else if (deltaG >= 0.22f) {
+                hw.smallBumpTriggered = true;
+                s_lastBumpMs = nowMs;
+            }
         }
     }
 }
@@ -130,12 +183,12 @@ static void pollImu(HardwareState &hw, uint32_t nowMs) {
 static void pollTouch(HardwareState &hw, uint32_t nowMs) {
     hw.gesture = GESTURE_NONE;
 
-    // Emit deferred single-tap once double-tap window expires
-    if (s_pendingSingleTap && (nowMs - s_lastTapMs) > 310) {
-        s_pendingSingleTap = false;
-        hw.gesture = GESTURE_TAP;
+    // Emit deferred single or double tap once multi-tap window (280ms) expires
+    if (s_tapCount > 0 && (nowMs - s_lastTapMs) > 280) {
+        hw.gesture = (s_tapCount >= 2) ? GESTURE_DOUBLE_TAP : GESTURE_TAP;
         hw.tapX = s_pendingTapX;
         hw.tapY = s_pendingTapY;
+        s_tapCount = 0;
     }
 
     if (!hw.touchOnline) return;
@@ -170,7 +223,7 @@ static void pollTouch(HardwareState &hw, uint32_t nowMs) {
             int16_t ady = abs(dy);
 
             if (dur < 550 && (adx > 58 || ady > 58)) {
-                s_pendingSingleTap = false;
+                s_tapCount = 0;
                 if (ady >= adx) {
                     hw.gesture = (dy > 0) ? GESTURE_SWIPE_DOWN : GESTURE_SWIPE_UP;
                 } else {
@@ -178,17 +231,16 @@ static void pollTouch(HardwareState &hw, uint32_t nowMs) {
                 }
                 hw.tapX = s_lastX;
                 hw.tapY = s_lastY;
-            } else if (dur < 380 && adx < 32 && ady < 32) {
-                if (s_pendingSingleTap && (nowMs - s_lastTapMs) <= 310) {
-                    s_pendingSingleTap = false;
-                    hw.gesture = GESTURE_DOUBLE_TAP;
+            } else if (dur < 360 && adx < 34 && ady < 34) {
+                s_tapCount++;
+                s_lastTapMs = nowMs;
+                s_pendingTapX = s_lastX;
+                s_pendingTapY = s_lastY;
+                if (s_tapCount >= 3) {
+                    s_tapCount = 0;
+                    hw.gesture = GESTURE_TRIPLE_TAP;
                     hw.tapX = s_lastX;
                     hw.tapY = s_lastY;
-                } else {
-                    s_pendingSingleTap = true;
-                    s_lastTapMs = nowMs;
-                    s_pendingTapX = s_lastX;
-                    s_pendingTapY = s_lastY;
                 }
             }
         }
@@ -201,10 +253,9 @@ void halInit(HardwareState &hw) {
     pinMode(BOOT_BTN_PIN, INPUT_PULLUP);
     Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN, I2C_FREQ_HZ);
 
-    // 1. Scan all 7 onboard I2C chips first
     halScanI2c(hw);
 
-    // 2. AXP2101 PMIC — preserve factory OTP rails, set safe 500mA/4.2V 803040 LiPo charge
+    // AXP2101 PMIC
     hw.pmuOnline = s_pmu.begin(Wire, AXP2101_SLAVE_ADDRESS, I2C_SDA_PIN, I2C_SCL_PIN);
     if (hw.pmuOnline) {
         s_pmu.setChargeTargetVoltage(XPOWERS_AXP2101_CHG_VOL_4V2);
@@ -219,7 +270,7 @@ void halInit(HardwareState &hw) {
         pollPmu(hw);
     }
 
-    // 3. QMI8658 6-axis IMU
+    // QMI8658 6-Axis IMU (Accel + Gyro!)
     hw.imuOnline = s_imu.begin(Wire, I2C_ADDR_QMI8658, I2C_SDA_PIN, I2C_SCL_PIN);
     if (hw.imuOnline) {
         s_imu.configAccelerometer(
@@ -227,10 +278,16 @@ void halInit(HardwareState &hw) {
             SensorQMI8658::ACC_ODR_125Hz,
             SensorQMI8658::LPF_MODE_0
         );
+        s_imu.configGyroscope(
+            SensorQMI8658::GYR_RANGE_512DPS,
+            SensorQMI8658::GYR_ODR_112_1Hz,
+            SensorQMI8658::LPF_MODE_0
+        );
         s_imu.enableAccelerometer();
+        s_imu.enableGyroscope();
     }
 
-    // 4. CST9217 Capacitive Touch (180-deg mirrored relative to AMOLED on SKU 31261!)
+    // CST9217 Capacitive Touch
     s_touch.setPins(TP_RST_PIN, TP_INT_PIN);
     hw.touchOnline = s_touch.begin(Wire, I2C_ADDR_CST9217, I2C_SDA_PIN, I2C_SCL_PIN);
     if (hw.touchOnline) {
@@ -238,13 +295,11 @@ void halInit(HardwareState &hw) {
         s_touch.setMirrorXY(true, true);
     }
 
-    // 5. PCF85063 RTC presence check
+    // PCF85063 RTC
     hw.rtcOnline = hw.i2cDevices[4].present;
-    if (hw.rtcOnline) {
-        pollRtc(hw);
-    }
+    pollRtc(hw, millis());
 
-    // 6. MicroSD (1-bit SDMMC: CMD=1, CLK=2, D0=3 — NEVER use GPIO41 as card detect!)
+    // MicroSD (1-bit SDMMC: CMD=1, CLK=2, D0=3; GPIO41 is D3/CS, NOT card detect)
     SD_MMC.setPins(SD_CLK_PIN, SD_CMD_PIN, SD_D0_PIN);
     if (SD_MMC.begin("/sdcard", true, false, SDMMC_FREQ_DEFAULT, 5)) {
         if (SD_MMC.cardType() != CARD_NONE) {
@@ -255,26 +310,22 @@ void halInit(HardwareState &hw) {
         }
     }
 
-    // Rescan after resets/init to ensure fresh status
     halScanI2c(hw);
 }
 
 void halUpdate(HardwareState &hw, uint32_t nowMs) {
-    // Poll touch every frame (~60Hz)
     pollTouch(hw, nowMs);
 
-    // Poll IMU at ~50Hz
     if (nowMs - s_lastImuPollMs >= 20) {
         s_lastImuPollMs = nowMs;
         pollImu(hw, nowMs);
     }
 
-    // Poll PMIC, RTC, and TCA9554 PWR button at ~4Hz
     hw.pwrShortPressEvent = false;
     if (nowMs - s_lastPmuPollMs >= 250) {
         s_lastPmuPollMs = nowMs;
         pollPmu(hw);
-        pollRtc(hw);
+        pollRtc(hw, nowMs);
         bool pwrNow = hw.i2cDevices[1].present ? readTca9554PwrButton() : false;
         if (!pwrNow && s_prevPwrPressed) {
             hw.pwrShortPressEvent = true;

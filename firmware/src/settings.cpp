@@ -28,6 +28,7 @@ const char *kEmotionNames[EMO_COUNT] = {
     "Dizzy",
     "Sleepy",
     "Surprised",
+    "Peek",
 };
 
 const char *kBrightnessNames[BRIGHT_COUNT] = {
@@ -35,6 +36,12 @@ const char *kBrightnessNames[BRIGHT_COUNT] = {
     "Medium",
     "High",
     "Auto-Dim",
+};
+
+const char *kMicSensNames[MIC_COUNT] = {
+    "Low",
+    "Med",
+    "High",
 };
 
 static Preferences s_prefs;
@@ -47,6 +54,8 @@ void settingsLoad(AppSettings &s) {
     uint8_t co = s_prefs.getUChar("color", static_cast<uint8_t>(COLOR_YELLOW_GREEN));
     uint8_t br = s_prefs.getUChar("bright", static_cast<uint8_t>(BRIGHT_HIGH));
     uint8_t em = s_prefs.getUChar("emo", static_cast<uint8_t>(EMO_IDLE));
+    uint8_t ms = s_prefs.getUChar("micsens", static_cast<uint8_t>(MIC_MED));
+    uint8_t ut = s_prefs.getUChar("utiltab", static_cast<uint8_t>(UTIL_CLOCK));
 
     s.character      = (ch < CHAR_COUNT) ? static_cast<CharacterId>(ch) : CHAR_GRINCHY;
     s.colorId        = (co < COLOR_COUNT) ? static_cast<EyeColorId>(co) : COLOR_YELLOW_GREEN;
@@ -55,6 +64,11 @@ void settingsLoad(AppSettings &s) {
     s.brightnessMode = (br < BRIGHT_COUNT) ? static_cast<BrightnessMode>(br) : BRIGHT_HIGH;
     s.emotionLocked  = s_prefs.getBool("emolock", false);
     s.lockedEmotion  = (em < EMO_COUNT) ? static_cast<EmotionId>(em) : EMO_IDLE;
+
+    s.micEnabled     = s_prefs.getBool("micen", true);
+    s.micSensitivity = (ms < MIC_COUNT) ? static_cast<MicSensitivity>(ms) : MIC_MED;
+    s.utilityTab     = (ut < UTIL_COUNT) ? static_cast<UtilityTab>(ut) : UTIL_CLOCK;
+    s.espNowEnabled  = s_prefs.getBool("espnow", false);
     s_prefs.end();
 }
 
@@ -69,6 +83,11 @@ void settingsSave(const AppSettings &s) {
     s_prefs.putUChar("bright", static_cast<uint8_t>(s.brightnessMode));
     s_prefs.putBool("emolock", s.emotionLocked);
     s_prefs.putUChar("emo", static_cast<uint8_t>(s.lockedEmotion));
+
+    s_prefs.putBool("micen", s.micEnabled);
+    s_prefs.putUChar("micsens", static_cast<uint8_t>(s.micSensitivity));
+    s_prefs.putUChar("utiltab", static_cast<uint8_t>(s.utilityTab));
+    s_prefs.putBool("espnow", s.espNowEnabled);
     s_prefs.end();
 }
 
@@ -77,7 +96,7 @@ uint8_t brightnessModeToHwLevel(BrightnessMode mode, bool isNightOrIdleDim) {
         case BRIGHT_LOW:  return 55;
         case BRIGHT_MED:  return 145;
         case BRIGHT_HIGH: return 235;
-        case BRIGHT_AUTO: return isNightOrIdleDim ? 45 : 210;
+        case BRIGHT_AUTO: return isNightOrIdleDim ? 38 : 210;
         default:          return 200;
     }
 }
