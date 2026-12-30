@@ -26,8 +26,8 @@ if [[ $# -ge 3 ]]; then
   FILES=("$3")
 else
   FILES=(
-    "$SLICED_DIR/EYES_PlateA_Core_Dock_Grinchy_Black_P1S.gcode.3mf"
-    "$SLICED_DIR/EYES_PlateB_Pup_Cyber_Hat_Black_P1S.gcode.3mf"
+    "$SLICED_DIR/EYES_1_Core_And_Accessories_Black_P1S.gcode.3mf"
+    "$SLICED_DIR/EYES_2_Dock_And_All_3_Shells_Black_P1S.gcode.3mf"
   )
 fi
 
