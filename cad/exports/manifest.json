@@ -428,6 +428,216 @@
         -52.0,
         -8.0
       ]
+    },
+    {
+      "id": "acc_sunglasses",
+      "label": "Aviator / Pixel Sunglasses",
+      "group": "acc_sunglasses",
+      "filament": "Matte Charcoal PLA",
+      "color": "#16191F",
+      "stl": "cad/exports/stl/acc_sunglasses.stl",
+      "dims_mm": [
+        63.0,
+        16.5,
+        12.4
+      ],
+      "volume_cm3": 1.69,
+      "est_weight_g": 0.9,
+      "assembly_pos": [
+        0.0,
+        2.5,
+        6.2
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        180.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        0.0,
+        52.0
+      ]
+    },
+    {
+      "id": "acc_headphones_band",
+      "label": "Over-Ear Headphones Band",
+      "group": "acc_headphones",
+      "filament": "Matte Charcoal / Red PLA",
+      "color": "#E11D48",
+      "stl": "cad/exports/stl/acc_headphones_band.stl",
+      "dims_mm": [
+        105.5,
+        57.15,
+        13.0
+      ],
+      "volume_cm3": 17.5,
+      "est_weight_g": 9.1,
+      "assembly_pos": [
+        0.0,
+        0.0,
+        -14.5
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        26.0,
+        12.0
+      ]
+    },
+    {
+      "id": "acc_mini_top_hat",
+      "label": "Magnetic Mini Top Hat",
+      "group": "acc_top_hat",
+      "filament": "Matte Black PLA",
+      "color": "#1C2026",
+      "stl": "cad/exports/stl/acc_mini_top_hat.stl",
+      "dims_mm": [
+        46.57,
+        46.58,
+        29.0
+      ],
+      "volume_cm3": 24.03,
+      "est_weight_g": 12.5,
+      "assembly_pos": [
+        0.0,
+        38.8,
+        -8.5
+      ],
+      "assembly_rot_deg": [
+        -90.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        42.0,
+        18.0
+      ]
+    },
+    {
+      "id": "acc_party_hat",
+      "label": "Magnetic Party Hat",
+      "group": "acc_party_hat",
+      "filament": "Electric Cyan / Gold PLA",
+      "color": "#06B6D4",
+      "stl": "cad/exports/stl/acc_party_hat.stl",
+      "dims_mm": [
+        39.6,
+        37.98,
+        41.8
+      ],
+      "volume_cm3": 14.78,
+      "est_weight_g": 7.7,
+      "assembly_pos": [
+        0.0,
+        38.8,
+        -8.5
+      ],
+      "assembly_rot_deg": [
+        -90.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        46.0,
+        18.0
+      ]
+    },
+    {
+      "id": "acc_halo_diffuser_ring",
+      "label": "Translucent Halo Diffuser Ring",
+      "group": "acc_diffuser",
+      "filament": "Translucent White/Green PLA",
+      "color": "#D9F99D",
+      "stl": "cad/exports/stl/acc_halo_diffuser_ring.stl",
+      "dims_mm": [
+        64.14,
+        64.14,
+        6.8
+      ],
+      "volume_cm3": 5.48,
+      "est_weight_g": 2.9,
+      "assembly_pos": [
+        0.0,
+        0.0,
+        3.8
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        180.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        0.0,
+        40.0
+      ]
+    },
+    {
+      "id": "rocker_base_body",
+      "label": "Weeble-Wobble Rocker Base",
+      "group": "rocker",
+      "filament": "Matte Charcoal PLA",
+      "color": "#242A33",
+      "stl": "cad/exports/stl/rocker_base_body.stl",
+      "dims_mm": [
+        84.07,
+        84.07,
+        26.0
+      ],
+      "volume_cm3": 42.27,
+      "est_weight_g": 22.0,
+      "assembly_pos": [
+        0.0,
+        -72.0,
+        -14.0
+      ],
+      "assembly_rot_deg": [
+        -90.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        -34.0,
+        -8.0
+      ]
+    },
+    {
+      "id": "rocker_base_cap",
+      "label": "Rocker Base Magnetic Cradle Cap",
+      "group": "rocker",
+      "filament": "Matte Charcoal PLA",
+      "color": "#333B47",
+      "stl": "cad/exports/stl/rocker_base_cap.stl",
+      "dims_mm": [
+        68.5,
+        68.5,
+        17.9
+      ],
+      "volume_cm3": 50.41,
+      "est_weight_g": 26.3,
+      "assembly_pos": [
+        0.0,
+        -49.5,
+        -14.0
+      ],
+      "assembly_rot_deg": [
+        -90.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        -18.0,
+        -4.0
+      ]
     }
   ],
   "plates": [
@@ -479,6 +689,20 @@
         "cyber_telemetry_shell"
       ],
       "est_weight_g": 23.3
+    },
+    {
+      "file": "cad/exports/plates/plate6_phase2_accessories_and_rocker.3mf",
+      "name": "plate6_phase2_accessories_and_rocker.3mf",
+      "parts": [
+        "rocker_base_body",
+        "rocker_base_cap",
+        "acc_mini_top_hat",
+        "acc_headphones_band",
+        "acc_halo_diffuser_ring",
+        "acc_sunglasses",
+        "acc_party_hat"
+      ],
+      "est_weight_g": 81.4
     }
   ]
 }

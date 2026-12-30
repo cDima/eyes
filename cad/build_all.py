@@ -27,6 +27,17 @@ from cad.shells.charging_dock import (  # noqa: E402
     build_charging_dock_base,
     build_charging_dock_cap,
 )
+from cad.shells.accessories_pack import (  # noqa: E402
+    build_acc_halo_diffuser_ring,
+    build_acc_headphones_band,
+    build_acc_mini_top_hat,
+    build_acc_party_hat,
+    build_acc_sunglasses,
+)
+from cad.shells.rocker_base import (  # noqa: E402
+    build_rocker_base_body,
+    build_rocker_base_cap,
+)
 from cad.shells.cyber_telemetry_shell import build_cyber_telemetry_shell  # noqa: E402
 from cad.shells.grinchy_shell import (  # noqa: E402
     build_grinchy_fur_crown,
@@ -197,6 +208,77 @@ PART_SPECS: Dict[str, dict] = {
         "assembly_rot_deg": [-90.0, 0.0, 0.0],
         "explode_offset": [0.0, -52.0, -8.0],
     },
+    # --- Phase 2 Snap-On Accessories & Rocker Base ---
+    "acc_sunglasses": {
+        "builder": build_acc_sunglasses,
+        "group": "acc_sunglasses",
+        "label": "Aviator / Pixel Sunglasses",
+        "filament": "Matte Charcoal PLA",
+        "color": "#16191F",
+        "assembly_pos": [0.0, 2.5, P.SHELL_FRONT_THICK + 3.6],
+        "assembly_rot_deg": [0.0, 180.0, 0.0],
+        "explode_offset": [0.0, 0.0, 52.0],
+    },
+    "acc_headphones_band": {
+        "builder": build_acc_headphones_band,
+        "group": "acc_headphones",
+        "label": "Over-Ear Headphones Band",
+        "filament": "Matte Charcoal / Red PLA",
+        "color": "#E11D48",
+        "assembly_pos": [0.0, 0.0, -14.5],
+        "assembly_rot_deg": [0.0, 0.0, 0.0],
+        "explode_offset": [0.0, 26.0, 12.0],
+    },
+    "acc_mini_top_hat": {
+        "builder": build_acc_mini_top_hat,
+        "group": "acc_top_hat",
+        "label": "Magnetic Mini Top Hat",
+        "filament": "Matte Black PLA",
+        "color": "#1C2026",
+        "assembly_pos": [0.0, P.SHELL_OUTER_D / 2.0 + 1.8, -8.5],
+        "assembly_rot_deg": [-90.0, 0.0, 0.0],
+        "explode_offset": [0.0, 42.0, 18.0],
+    },
+    "acc_party_hat": {
+        "builder": build_acc_party_hat,
+        "group": "acc_party_hat",
+        "label": "Magnetic Party Hat",
+        "filament": "Electric Cyan / Gold PLA",
+        "color": "#06B6D4",
+        "assembly_pos": [0.0, P.SHELL_OUTER_D / 2.0 + 1.8, -8.5],
+        "assembly_rot_deg": [-90.0, 0.0, 0.0],
+        "explode_offset": [0.0, 46.0, 18.0],
+    },
+    "acc_halo_diffuser_ring": {
+        "builder": build_acc_halo_diffuser_ring,
+        "group": "acc_diffuser",
+        "label": "Translucent Halo Diffuser Ring",
+        "filament": "Translucent White/Green PLA",
+        "color": "#D9F99D",
+        "assembly_pos": [0.0, 0.0, P.SHELL_FRONT_THICK + 1.2],
+        "assembly_rot_deg": [0.0, 180.0, 0.0],
+        "explode_offset": [0.0, 0.0, 40.0],
+    },
+    "rocker_base_body": {
+        "builder": build_rocker_base_body,
+        "group": "rocker",
+        "label": "Weeble-Wobble Rocker Base",
+        "filament": "Matte Charcoal PLA",
+        "color": "#242A33",
+        "assembly_pos": [0.0, -72.0, -14.0],
+        "assembly_rot_deg": [-90.0, 0.0, 0.0],
+        "explode_offset": [0.0, -34.0, -8.0],
+    },
+    "rocker_base_cap": {
+        "builder": build_rocker_base_cap,
+        "group": "rocker",
+        "label": "Rocker Base Magnetic Cradle Cap",
+        "filament": "Matte Charcoal PLA",
+        "color": "#333B47",
+        "assembly_pos": [0.0, -49.5, -14.0],
+        "assembly_rot_deg": [-90.0, 0.0, 0.0],
+        "explode_offset": [0.0, -18.0, -4.0],
+    },
 }
 
 
@@ -226,6 +308,15 @@ PLATE_LAYOUTS: Dict[str, List[Tuple[str, float, float]]] = {
     ],
     "plate5_cyber_telemetry_charcoal.3mf": [
         ("cyber_telemetry_shell", 0.0, 0.0),
+    ],
+    "plate6_phase2_accessories_and_rocker.3mf": [
+        ("rocker_base_body", -62.0, -62.0),
+        ("rocker_base_cap", 26.0, -62.0),
+        ("acc_mini_top_hat", 90.0, -68.0),
+        ("acc_headphones_band", -48.0, 22.0),
+        ("acc_halo_diffuser_ring", 54.0, 24.0),
+        ("acc_sunglasses", -56.0, 86.0),
+        ("acc_party_hat", 44.0, 88.0),
     ],
 }
 

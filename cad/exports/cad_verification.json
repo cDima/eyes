@@ -1,8 +1,88 @@
 {
   "passed": true,
-  "stl_count": 14,
-  "plate_count": 5,
+  "stl_count": 21,
+  "plate_count": 6,
   "stls": [
+    {
+      "file": "acc_halo_diffuser_ring.stl",
+      "errors": [],
+      "triangles": 8072,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        64.14,
+        64.14,
+        6.8
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 5.47,
+      "size_kb": 394.2
+    },
+    {
+      "file": "acc_headphones_band.stl",
+      "errors": [],
+      "triangles": 1888,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        105.5,
+        57.15,
+        13.0
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 17.5,
+      "size_kb": 92.3
+    },
+    {
+      "file": "acc_mini_top_hat.stl",
+      "errors": [],
+      "triangles": 6834,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        46.56,
+        46.54,
+        29.0
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 23.95,
+      "size_kb": 333.8
+    },
+    {
+      "file": "acc_party_hat.stl",
+      "errors": [],
+      "triangles": 5172,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        39.6,
+        37.97,
+        41.8
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 14.64,
+      "size_kb": 252.6
+    },
+    {
+      "file": "acc_sunglasses.stl",
+      "errors": [],
+      "triangles": 1376,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        63.0,
+        16.5,
+        12.4
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 1.69,
+      "size_kb": 67.3
+    },
     {
       "file": "charging_dock_base.stl",
       "errors": [],
@@ -226,6 +306,38 @@
       "z_min_mm": 0.0,
       "volume_cm3": 38.73,
       "size_kb": 514.9
+    },
+    {
+      "file": "rocker_base_body.stl",
+      "errors": [],
+      "triangles": 3944,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        84.03,
+        84.0,
+        26.0
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 41.8,
+      "size_kb": 192.7
+    },
+    {
+      "file": "rocker_base_cap.stl",
+      "errors": [],
+      "triangles": 896,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        68.5,
+        68.5,
+        17.9
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 50.39,
+      "size_kb": 43.8
     }
   ],
   "plates": [
@@ -290,7 +402,7 @@
         161.78,
         32.72
       ],
-      "size_kb": 150.2
+      "size_kb": 150.1
     },
     {
       "file": "plate4_pup_tan_and_antler.3mf",
@@ -333,6 +445,27 @@
         22.8
       ],
       "size_kb": 71.0
+    },
+    {
+      "file": "plate6_phase2_accessories_and_rocker.3mf",
+      "errors": [],
+      "objects": 7,
+      "extents_mm": [
+        217.29,
+        210.99,
+        41.8
+      ],
+      "min_xyz_mm": [
+        24.0,
+        24.0,
+        0.0
+      ],
+      "max_xyz_mm": [
+        241.29,
+        234.99,
+        41.8
+      ],
+      "size_kb": 405.2
     }
   ]
 }
