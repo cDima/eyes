@@ -44,9 +44,11 @@ export const CONFIG_PRESETS = {
 };
 
 export class CadViewer3D {
-  constructor(containerEl, statusEl) {
+  constructor(containerEl, statusEl, eyeCanvasEl = null) {
     this.container = containerEl;
     this.statusEl = statusEl;
+    this.eyeCanvasEl = eyeCanvasEl;
+    this.screenTexture = null;
     this.manifest = null;
     this.meshes = new Map();
     this.partSpecs = new Map();
@@ -123,24 +125,29 @@ export class CadViewer3D {
     this.rootGroup.position.set(0, 72, 0);
     this.rockPivot.add(this.rootGroup);
 
-    // Simulated glowing AMOLED glass disc inside Universal Core
-    const screenGeo = new THREE.CircleGeometry(21.9, 64);
-    this.screenMat = new THREE.MeshStandardMaterial({
-      color: 0x05070a,
-      emissive: 0x18250a,
-      roughness: 0.12,
-      metalness: 0.1,
-    });
+    // Live 466x466 AMOLED CanvasTexture overlaid directly on the 3D model's screen glass!
+    const screenGeo = new THREE.CircleGeometry(22.1, 64);
+    if (this.eyeCanvasEl) {
+      this.screenTexture = new THREE.CanvasTexture(this.eyeCanvasEl);
+      this.screenTexture.colorSpace = THREE.SRGBColorSpace;
+      this.screenTexture.minFilter = THREE.LinearFilter;
+      this.screenTexture.magFilter = THREE.LinearFilter;
+      this.screenMat = new THREE.MeshBasicMaterial({
+        map: this.screenTexture,
+        toneMapped: false,
+      });
+    } else {
+      this.screenMat = new THREE.MeshStandardMaterial({
+        color: 0x05070a,
+        emissive: 0x18250a,
+        roughness: 0.12,
+        metalness: 0.1,
+      });
+    }
+    // Positioned at Z = -1.75mm (exact physical AMOLED plane right behind the Core's 1.8mm bezel lip)
     this.screenDisc = new THREE.Mesh(screenGeo, this.screenMat);
-    this.screenDisc.position.set(0, 0, -1.6);
+    this.screenDisc.position.set(0, 0, -1.75);
     this.rootGroup.add(this.screenDisc);
-
-    this.eyeGlowMat = new THREE.MeshBasicMaterial({ color: 0xb8f520 });
-    this.eyeLeft = new THREE.Mesh(new THREE.CircleGeometry(5.6, 32), this.eyeGlowMat);
-    this.eyeRight = new THREE.Mesh(new THREE.CircleGeometry(5.6, 32), this.eyeGlowMat);
-    this.eyeLeft.position.set(-8.5, 0.5, -1.4);
-    this.eyeRight.position.set(8.5, 0.5, -1.4);
-    this.rootGroup.add(this.eyeLeft, this.eyeRight);
 
     window.addEventListener("resize", () => this._onResize());
   }
@@ -262,7 +269,6 @@ export class CadViewer3D {
     const preset = CONFIG_PRESETS[this.activePreset];
     if (!preset) return;
 
-    this.eyeGlowMat.color.set(preset.eyeHex);
     const crownOverride = this.accessories.acc_top_hat || this.accessories.acc_party_hat;
 
     for (const [id, mesh] of this.meshes.entries()) {
@@ -326,6 +332,10 @@ export class CadViewer3D {
       this.rockPivot.rotation.z = this.rockAngle;
     } else {
       this.rockPivot.rotation.z = 0;
+    }
+
+    if (this.screenTexture) {
+      this.screenTexture.needsUpdate = true;
     }
 
     this.controls.update();

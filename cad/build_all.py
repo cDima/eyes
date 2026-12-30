@@ -215,7 +215,7 @@ PART_SPECS: Dict[str, dict] = {
         "label": "Aviator / Pixel Sunglasses",
         "filament": "Matte Charcoal PLA",
         "color": "#16191F",
-        "assembly_pos": [0.0, 2.5, P.SHELL_FRONT_THICK + 3.6],
+        "assembly_pos": [0.0, 0.5, P.SHELL_FRONT_THICK + 3.4],
         "assembly_rot_deg": [0.0, 180.0, 0.0],
         "explode_offset": [0.0, 0.0, 52.0],
     },

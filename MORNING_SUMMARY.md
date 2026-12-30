@@ -62,8 +62,8 @@ cd /Users/yuliavostrikova/cdima/eyes
 ```
 
 ### Verified v2.0 Release Checksums (SHA-256)
-- `firmware/release/eyes_merged_0x0.bin` (`1.1 MB`, `1,200,384` bytes): `6b0f4bc600e6cba1ec123d5ec4151df4341bd43b98e9fc02e5d09975cdad2e48`
-- `firmware/release/firmware.bin` (`1.1 MB`, `1,134,848` bytes): `39d84c6717d9bdb4c16254f00aadc99de3e554243f7f93656f33952da74fa86d`
+- `firmware/release/eyes_merged_0x0.bin` (`1.1 MB`): `722352a743aa54d461cdc845d9762b2631a0a7dfb269df1d04f00825f1300cf0`
+- `firmware/release/firmware.bin` (`1.1 MB`): `1cecbe6184d18dc5c81889c88c4a152f3c2b66d8425f883b69062b0346f4948b`
 
 ---
 

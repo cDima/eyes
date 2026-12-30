@@ -68,8 +68,8 @@ All **21** exported `.stl` files passed: strictly watertight/manifold (`is_water
   - **Internal SRAM:** `46,148 / 327,680` bytes (`14.1%`) + 8 MB OPI PSRAM
   - **App Flash (`app0` 4 MB):** `1,134,476 / 4,194,304` bytes (`27.0%`)
 - **Checksums (`firmware/release/SHA256SUMS.txt`):**
-  - `firmware.bin`: `39d84c6717d9bdb4c16254f00aadc99de3e554243f7f93656f33952da74fa86d`
-  - `eyes_merged_0x0.bin` (`1,200,384` bytes, `QIO 80m 16MB`, valid checksum `0xc9`): `6b0f4bc600e6cba1ec123d5ec4151df4341bd43b98e9fc02e5d09975cdad2e48`
+  - `firmware.bin`: `1cecbe6184d18dc5c81889c88c4a152f3c2b66d8425f883b69062b0346f4948b`
+  - `eyes_merged_0x0.bin` (`QIO 80m 16MB`, valid checksum): `722352a743aa54d461cdc845d9762b2631a0a7dfb269df1d04f00825f1300cf0`
 
 ---
 

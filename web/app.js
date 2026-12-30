@@ -101,7 +101,8 @@ let activePresetKey = "grinchy_hat";
 const viewerStatusEl = document.getElementById("viewerStatus");
 
 try {
-  viewer = new CadViewer3D(document.getElementById("viewer3d"), viewerStatusEl);
+  // Pass live #eyeCanvas so the animated 466x466 AMOLED eyes render directly onto the 3D model!
+  viewer = new CadViewer3D(document.getElementById("viewer3d"), viewerStatusEl, eyeCanvas);
 } catch (err) {
   viewerStatusEl.textContent = `3D preview unavailable in this browser (${err.message}); all STL/3MF downloads remain ready.`;
 }

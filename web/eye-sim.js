@@ -622,14 +622,7 @@ export class EyeSimulator {
       ctx.closePath();
       ctx.fill();
 
-      if (this.blink < 0.7) {
-        ctx.strokeStyle = col.hi;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(xIn, innerY);
-        ctx.lineTo(xOut, outerY);
-        ctx.stroke();
-      }
+      // Seamless black OLED lid merges cleanly into the sculpted 3D brow bezel (no double eyebrow!)
       if (this.emotion === 2 || this.emotion === 3 || this.emotion === 7) {
         ctx.fillStyle = "#000";
         ctx.beginPath();

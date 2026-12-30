@@ -84,20 +84,22 @@ def build_grinchy_shell() -> Part:
     )
     part += chin
 
-    # 4. Iconic Furrowed Slanted V-Brow Bezel overhanging top of face
+    # 4. Sculpted Furrowed V-Brow Forehead Ridge framing the upper AMOLED perimeter
+    #    Positioned cleanly outside the Ø44.6mm glass aperture so there is NO screen occlusion
+    #    and NO "double eyebrow" clash with the AMOLED eyes underneath!
     for sign in (-1.0, 1.0):
         brow = (
-            Box(22.0, 7.2, 6.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
-            .rotate(Axis.Z, sign * 22.0)
-            .translate((sign * 11.8, 22.5, 0.0))
+            Box(22.0, 7.2, 6.4, align=(Align.CENTER, Align.CENTER, Align.MIN))
+            .rotate(Axis.Z, sign * 20.0)
+            .translate((sign * 13.5, 25.8, 0.0))
         )
         part += brow
 
     part += Cylinder(
-        radius=5.2,
-        height=5.2,
+        radius=5.0,
+        height=5.6,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
-    ).locate(Location((0.0, 18.2, 0.0)))
+    ).locate(Location((0.0, 22.8, 0.0)))
 
     # 5. Top crown mounting boss at 12 o'clock (+Y) for Fur Crown or Magnetic Santa Hat
     part += Box(
@@ -112,21 +114,13 @@ def build_grinchy_shell() -> Part:
     part -= Box(140.0, 140.0, 40.0, align=(Align.CENTER, Align.CENTER, Align.MIN)).locate(Location((0, 0, depth)))
 
     # --- FUNCTIONAL SUBTRACTIONS ---
-    # A. Round AMOLED viewing aperture (Ø44.6 mm)
+    # A. Clean unobstructed round AMOLED viewing aperture (Ø44.6 mm)
+    #    No interior overhanging tips -> unobstructed touch & zero double-eyebrow overlap!
     part -= Cylinder(
         radius=P.BEZEL_APERTURE_D / 2.0 + 0.1,
         height=P.SHELL_FRONT_THICK + 6.0,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).locate(Location((0.0, 0.0, -1.0)))
-
-    # B. Re-add dramatic furrowed V-brow tips right at front bezel lip (connected cleanly to brow!)
-    for sign in (-1.0, 1.0):
-        tip = (
-            Box(15.0, 4.6, 2.4, align=(Align.CENTER, Align.CENTER, Align.MIN))
-            .rotate(Axis.Z, sign * 24.0)
-            .translate((sign * 9.8, 20.4, 0.0))
-        )
-        part += tip
 
     # C. Mischievous carved smirk groove across front chin (-Y) using clean non-tangent pills
     for i in range(-3, 4):

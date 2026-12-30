@@ -81,7 +81,7 @@
         77.91,
         20.8
       ],
-      "volume_cm3": 38.16,
+      "volume_cm3": 38.17,
       "est_weight_g": 19.9,
       "assembly_pos": [
         0.0,
@@ -438,15 +438,15 @@
       "stl": "cad/exports/stl/acc_sunglasses.stl",
       "dims_mm": [
         63.0,
-        16.5,
+        16.0,
         12.4
       ],
-      "volume_cm3": 1.69,
-      "est_weight_g": 0.9,
+      "volume_cm3": 1.57,
+      "est_weight_g": 0.8,
       "assembly_pos": [
         0.0,
-        2.5,
-        6.2
+        0.5,
+        6.0
       ],
       "assembly_rot_deg": [
         0.0,
@@ -702,7 +702,7 @@
         "acc_sunglasses",
         "acc_party_hat"
       ],
-      "est_weight_g": 81.4
+      "est_weight_g": 81.3
     }
   ]
 }

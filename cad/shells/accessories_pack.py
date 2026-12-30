@@ -61,9 +61,9 @@ def build_acc_sunglasses() -> Part:
     Zero supports required!
     """
     frame_t = 3.2
-    lens_w = 24.0
-    lens_h = 16.5
-    eye_sep = 14.8
+    lens_w = 22.0
+    lens_h = 16.0
+    eye_sep = 12.2  # Aligns open lenses cleanly over the AMOLED eyes (±8.3mm centers)
 
     # 1. Left & right outer pixel-aviator frames
     left_outer = _rounded_rect(lens_w, lens_h, 3.8, frame_t).translate((-eye_sep, 0.0, 0.0))
@@ -71,27 +71,27 @@ def build_acc_sunglasses() -> Part:
     part = left_outer + right_outer
 
     # 2. Classic aviator double-bridge bars (upper brow bar + nose bridge)
-    part += _rounded_rect(36.0, 3.0, 1.0, frame_t).translate((0.0, 6.2, 0.0))
-    part += _rounded_rect(12.0, 2.8, 1.0, frame_t).translate((0.0, 2.0, 0.0))
+    part += _rounded_rect(32.0, 2.8, 1.0, frame_t).translate((0.0, 6.0, 0.0))
+    part += _rounded_rect(10.0, 2.6, 1.0, frame_t).translate((0.0, 2.0, 0.0))
 
     # 3. Bold pixel side-temple wings extending toward bezel perimeter
     for sign in (-1.0, 1.0):
-        part += Box(8.0, 4.4, frame_t, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate(
-            (sign * 27.5, 4.2, 0.0)
+        part += Box(11.0, 4.4, frame_t, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate(
+            (sign * 26.0, 4.0, 0.0)
         )
         # Rear bezel-lip retention hook clips extending backward (+Z) to hug bezel edge
         hook_stem = Box(3.0, 4.4, 9.0, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate(
-            (sign * 30.0, 4.2, frame_t - 0.5)
+            (sign * 30.0, 4.0, frame_t - 0.5)
         )
         hook_lip = Box(4.5, 4.4, 2.4, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate(
-            (sign * 28.8, 4.2, frame_t + 6.8)
+            (sign * 28.8, 4.0, frame_t + 6.8)
         )
         part += hook_stem + hook_lip
 
     # 4. Subtract crisp open lens cutouts (so glowing AMOLED eyes shine straight through!)
     for sign in (-1.0, 1.0):
-        cut = _rounded_rect(lens_w - 5.6, lens_h - 5.2, 2.4, frame_t + 2.0, z0=-1.0).translate(
-            (sign * eye_sep, -0.4, 0.0)
+        cut = _rounded_rect(lens_w - 5.2, lens_h - 4.8, 2.4, frame_t + 2.0, z0=-1.0).translate(
+            (sign * eye_sep, -0.3, 0.0)
         )
         part -= cut
 

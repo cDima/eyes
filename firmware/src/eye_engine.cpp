@@ -269,10 +269,8 @@ static void drawGrinchyEyes(Arduino_GFX *g, const EyeEngineState &st, const EyeC
         g->fillTriangle(xInner, yTop, xOuter, yTop, xInner, innerY, RGB565_BLACK);
         g->fillTriangle(xOuter, yTop, xOuter, outerY, xInner, innerY, RGB565_BLACK);
 
-        if (st.blinkAmount < 0.7f) {
-            g->drawLine(xInner, innerY, xOuter, outerY, col.highlight565);
-            g->drawLine(xInner, innerY + 1, xOuter, outerY + 1, col.highlight565);
-        }
+        // No redundant neon brow-bar stroke above the lid — lets the pure OLED black lid
+        // merge seamlessly into the sculpted 3D-printed Grinchy brow bezel (no double eyebrows!)
 
         if (st.activeEmotion == EMO_SMUG || st.activeEmotion == EMO_ANGRY || st.activeEmotion == EMO_PEEK) {
             g->fillEllipse(cx, cy + eyeRy + 16, eyeRx + 8, 28, RGB565_BLACK);

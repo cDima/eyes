@@ -76,11 +76,11 @@
       "bodies": 1,
       "extents_mm": [
         63.0,
-        16.5,
+        16.0,
         12.4
       ],
       "z_min_mm": 0.0,
-      "volume_cm3": 1.69,
+      "volume_cm3": 1.57,
       "size_kb": 67.3
     },
     {
@@ -230,7 +230,7 @@
     {
       "file": "grinchy_shell.stl",
       "errors": [],
-      "triangles": 5546,
+      "triangles": 5542,
       "watertight": true,
       "winding_consistent": true,
       "bodies": 1,
@@ -240,8 +240,8 @@
         20.8
       ],
       "z_min_mm": 0.0,
-      "volume_cm3": 38.08,
-      "size_kb": 270.9
+      "volume_cm3": 38.09,
+      "size_kb": 270.7
     },
     {
       "file": "pup_antler_band.stl",
@@ -381,7 +381,7 @@
         168.5,
         25.0
       ],
-      "size_kb": 258.8
+      "size_kb": 258.6
     },
     {
       "file": "plate3_grinchy_hat_red_and_white.3mf",
@@ -402,7 +402,7 @@
         161.78,
         32.72
       ],
-      "size_kb": 150.1
+      "size_kb": 150.2
     },
     {
       "file": "plate4_pup_tan_and_antler.3mf",
