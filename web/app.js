@@ -1,14 +1,12 @@
 /**
- * EYES Hub Main Controller — Wires Eye Simulator, Three.js STL Viewer,
- * Hardware Pinout Explorer, Assembly Checklist, and Web Serial Flasher UI.
+ * EYES Hub Main Controller (Phase 2) — Wires Live Eye Simulator (Particles, Mic Clap,
+ * Desk-Knock Peek, 8-Ball/Dice, Clock/Pomodoro), Three.js 21-STL Outfit & Rocker Viewer,
+ * Pinout Explorer, Assembly Checklist, and Web Serial Console.
  */
 
 import { EyeSimulator, EYE_COLORS, CHARACTERS, EMOTIONS } from "./eye-sim.js";
 import { CadViewer3D, CONFIG_PRESETS } from "./viewer3d.js";
 
-// ---------------------------------------------------------------------------
-// Verified Waveshare ESP32-S3-Touch-AMOLED-1.75 (SKU 31261) Pinout Data
-// ---------------------------------------------------------------------------
 const PINOUT_ROWS = [
   { sub: "AMOLED QSPI (CO5300)", signal: "D0 / D1 / D2 / D3", gpio: "GPIO4, 5, 6, 7", addr: "QSPI", note: "466×466 round AMOLED; mandatory col_offset1 = 6" },
   { sub: "AMOLED QSPI (CO5300)", signal: "CLK / CS / TE / RST", gpio: "GPIO38, 12, 13, 39", addr: "QSPI", note: "80 MHz QSPI DMA; CO5300 even/odd rounder" },
@@ -16,32 +14,33 @@ const PINOUT_ROWS = [
   { sub: "Touch (CST9217)", signal: "INT / RST", gpio: "GPIO11 / GPIO40", addr: "0x5A", note: "16-bit reg 0xD000 + 0xAB ACK; mirrorXY(true, true)" },
   { sub: "Audio Codec (ES8311)", signal: "MCLK / BCLK / WS / DOUT", gpio: "GPIO42, 9, 45, 8", addr: "0x18", note: "I2S Master first, then ES8311 I2C init" },
   { sub: "Speaker Amp (NS4150B)", signal: "PA_CTRL", gpio: "GPIO46", addr: "GPIO", note: "Active-High strapping pin; wait >=175 ms ramp before audio" },
-  { sub: "Dual-Mic ADC (ES7210)", signal: "I2S DIN (Capture)", gpio: "GPIO10", addr: "0x40", note: "Dual digital microphones + speaker echo reference" },
+  { sub: "Dual-Mic ADC (ES7210)", signal: "I2S DIN (Capture)", gpio: "GPIO10", addr: "0x40", note: "Offline RMS clap detection & music groove bounce" },
   { sub: "PMIC / Charger (AXP2101)", signal: "I2C + BAT MX1.25", gpio: "GPIO15 / GPIO14", addr: "0x34", note: "3.7V 1000mAh 803040 LiPo (500 mA / 4.2V limit)" },
-  { sub: "6-Axis IMU (QMI8658)", signal: "INT2 (INT1 via Expander)", gpio: "GPIO21", addr: "0x6B", note: "Gravity pupil tilt tracking + shake-to-dizzy detection" },
+  { sub: "6-Axis IMU (QMI8658)", signal: "Accel + Gyro / INT2", gpio: "GPIO21", addr: "0x6B", note: "Tilt pupils, Shake Snowglobe, Desk-Knock Peek & 8-Ball roll" },
   { sub: "I/O Expander (TCA9554)", signal: "PWR Button (P4)", gpio: "I2C P4", addr: "0x20", note: "Conditioned active-high PWR input + IMU INT1" },
-  { sub: "Real-Time Clock (PCF85063)", signal: "I2C RTC", gpio: "GPIO15 / GPIO14", addr: "0x51", note: "Timekeeping & night auto-dim schedule" },
+  { sub: "Real-Time Clock (PCF85063)", signal: "I2C RTC", gpio: "GPIO15 / GPIO14", addr: "0x51", note: "Nightstand Clock & Pomodoro Timer reference" },
   { sub: "MicroSD (1-bit SDMMC)", signal: "CMD / CLK / D0 / D3", gpio: "GPIO1, 2, 3, (41)", addr: "SDMMC", note: "GPIO41 is wired D3/CS — NOT a card-detect pin!" },
   { sub: "Buttons & Native USB", signal: "BOOT / USB D- / D+", gpio: "GPIO0 / 19 / 20", addr: "USB-C", note: "BOOT active-low; Native USB CDC + JTAG" },
   { sub: "8-Pin Expansion Header", signal: "TX / RX / IO16-18", gpio: "GPIO43, 44, 16, 17, 18", addr: "3.3V", note: "VBUS, GND, 3V3 — 3.3V logic ONLY!" },
 ];
 
 const ASSEMBLY_STEPS = [
-  { id: "step1", title: "Print Plate 1 (Core & Charging Dock) in Matte Charcoal", detail: "Support-free 0.20mm print on Bambu Lab P1S (~111g). Confirm magnet pockets fit 10×3mm N52 discs." },
+  { id: "step1", title: "Print Plate 1 (Core & Dock) or Pre-Sliced All-Black P1S Plates", detail: "Support-free 0.20mm print on Bambu Lab P1S (4 walls, 15% Gyroid). Confirm 10×3mm N52 magnet pockets." },
   { id: "step2", title: "Install Core Magnets (NORTH-OUT Polarity Rule)", detail: "Mark reference stack with Sharpie dot. Press 6× N52 10×3mm magnets (dot OUT) into core_body flange." },
   { id: "step3", title: "Verify 803040 LiPo MX1.25 Polarity With Multimeter", detail: "MANDATORY: Confirm RED (+) aligns with PCB '+' silkscreen on BAT header before plugging in!" },
-  { id: "step4", title: "Flash eyes_merged_0x0.bin & Run 5-Second I2C Check", detail: "Double-tap AMOLED -> Debug -> verify all 7 I2C chips (0x18..0x6B) report green OK." },
+  { id: "step4", title: "Flash eyes_merged_0x0.bin & Run 5-Second I2C Check", detail: "Double-tap AMOLED -> HW Debug -> verify all 7 I2C chips (0x18..0x6B), gyro & mic RMS." },
   { id: "step5", title: "Seat PCB, 803040 LiPo & 8Ω 2W Speaker Inside Core", detail: "Route battery behind 1.8mm anti-puncture bulkhead, seat speaker in core_backplate acoustic chamber, snap shut." },
-  { id: "step6", title: "Snap On Character Shell, Hat/Antler & Plant on Dock", detail: "Press mating SOUTH-IN magnets into Grinchy/Pup/Cyber shell and weighted Charging Dock. Ready!" },
+  { id: "step6", title: "Snap On Character Shell, Phase 2 Outfit & Rocker/Dock Base", detail: "Load quarters/washers into Weeble-Wobble Rocker Base or Charging Dock, snap on Sunglasses/Headphones/Hat!" },
 ];
 
 // ---------------------------------------------------------------------------
-// 1. Mount Live 466x466 Eye Simulator
+// 1. Mount Live 466x466 Eye Simulator (Phase 2)
 // ---------------------------------------------------------------------------
 const eyeCanvas = document.getElementById("eyeCanvas");
 const simCharRow = document.getElementById("simCharRow");
 const simEmoRow = document.getElementById("simEmoRow");
 const simColorRow = document.getElementById("simColorRow");
+const btnGroove = document.getElementById("btnGroove");
 
 let sim = null;
 
@@ -58,7 +57,7 @@ function renderSimControls(state) {
   simEmoRow.innerHTML = "";
   EMOTIONS.forEach((e) => {
     const b = document.createElement("button");
-    b.className = `btn sm ${state.emotion === e.id ? "active" : ""}`;
+    b.className = `btn sm ${state.screenMode === "eyes" && state.emotion === e.id ? "active" : ""}`;
     b.textContent = e.name;
     b.onclick = () => sim.setEmotion(e.id, e.id !== 0);
     simEmoRow.appendChild(b);
@@ -75,17 +74,27 @@ function renderSimControls(state) {
     sw.onclick = () => sim.setColor(col.id);
     simColorRow.appendChild(sw);
   });
+
+  if (btnGroove) {
+    btnGroove.classList.toggle("active", !!state.musicGroove);
+  }
 }
 
 sim = new EyeSimulator(eyeCanvas, renderSimControls);
 renderSimControls(sim.getState());
 
 document.getElementById("btnShake").onclick = () => sim.triggerShake();
-document.getElementById("btnMenu").onclick = () => sim.toggleMenu("main");
+document.getElementById("btnKnock").onclick = () => sim.triggerDeskKnock();
+document.getElementById("btnClap").onclick = () => sim.triggerMicClap();
+btnGroove.onclick = () => sim.toggleGroove();
+document.getElementById("btnOracle").onclick = () => sim.openOracle();
+document.getElementById("btnClock").onclick = () => sim.openUtility("clock");
+document.getElementById("btnPomo").onclick = () => sim.openUtility("pomo");
+document.getElementById("btnMenu").onclick = () => sim.toggleMenu("menu");
 document.getElementById("btnDebug").onclick = () => sim.toggleMenu("debug");
 
 // ---------------------------------------------------------------------------
-// 2. Mount Three.js 3D STL CAD Viewer (Resilient to WebGL-disabled environments)
+// 2. Mount Three.js 3D STL CAD & Outfit Viewer (Phase 2)
 // ---------------------------------------------------------------------------
 let viewer = null;
 let activePresetKey = "grinchy_hat";
@@ -108,7 +117,6 @@ function renderViewerPresets() {
       activePresetKey = key;
       if (viewer) viewer.setPreset(key);
       renderViewerPresets();
-      // Sync live eye simulator character to match 3D shell!
       if (key.startsWith("grinchy")) sim.setCharacter(0);
       else if (key === "pup") sim.setCharacter(1);
       else sim.setCharacter(2);
@@ -118,6 +126,39 @@ function renderViewerPresets() {
 }
 renderViewerPresets();
 
+// Base selector buttons (Charging Dock / Weeble Rocker / None)
+document.querySelectorAll("[data-base-mode]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const mode = btn.dataset.baseMode;
+    document.querySelectorAll("[data-base-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+    if (viewer) viewer.setBaseMode(mode);
+  });
+});
+
+document.getElementById("btnRockTap").addEventListener("click", () => {
+  if (viewer) {
+    viewer.setBaseMode("rocker");
+    document.querySelectorAll("[data-base-mode]").forEach((b) => b.classList.toggle("active", b.dataset.baseMode === "rocker"));
+    viewer.impulseRock();
+  }
+});
+
+// Phase 2 Outfit accessory toggles
+document.querySelectorAll("[data-acc-toggle]").forEach((chk) => {
+  chk.addEventListener("change", () => {
+    const group = chk.dataset.accToggle;
+    if (chk.checked && group === "acc_top_hat") {
+      const other = document.querySelector('[data-acc-toggle="acc_party_hat"]');
+      if (other) other.checked = false;
+    }
+    if (chk.checked && group === "acc_party_hat") {
+      const other = document.querySelector('[data-acc-toggle="acc_top_hat"]');
+      if (other) other.checked = false;
+    }
+    if (viewer) viewer.setAccessory(group, chk.checked);
+  });
+});
+
 const explodeSlider = document.getElementById("explodeSlider");
 const explodeVal = document.getElementById("explodeVal");
 explodeSlider.addEventListener("input", () => {
@@ -126,9 +167,6 @@ explodeSlider.addEventListener("input", () => {
   if (viewer) viewer.setExplode(v / 100);
 });
 
-document.getElementById("toggleDock").addEventListener("change", (e) => {
-  if (viewer) viewer.setShowDock(e.target.checked);
-});
 document.getElementById("toggleWireframe").addEventListener("change", (e) => {
   if (viewer) viewer.setWireframe(e.target.checked);
 });
@@ -180,9 +218,7 @@ fetch("../cad/exports/manifest.json")
       platesTbody.appendChild(tr);
     });
 
-    if (viewer) {
-      return viewer.loadFromManifest(manifest);
-    }
+    if (viewer) return viewer.loadFromManifest(manifest);
     return manifest;
   })
   .catch((err) => {
@@ -190,7 +226,7 @@ fetch("../cad/exports/manifest.json")
   });
 
 // ---------------------------------------------------------------------------
-// 3. Hardware Pinout Explorer (Searchable)
+// 3. Hardware Pinout Explorer
 // ---------------------------------------------------------------------------
 const pinoutTbody = document.getElementById("pinoutTbody");
 const pinSearch = document.getElementById("pinSearch");
@@ -222,7 +258,7 @@ pinSearch.addEventListener("input", () => renderPinoutTable(pinSearch.value));
 renderPinoutTable();
 
 // ---------------------------------------------------------------------------
-// 4. Interactive Assembly Checklist (Persisted in localStorage)
+// 4. Interactive Assembly Checklist
 // ---------------------------------------------------------------------------
 const checklistEl = document.getElementById("assemblyChecklist");
 const savedChecks = JSON.parse(localStorage.getItem("eyes_assembly_checks") || "{}");
@@ -275,7 +311,7 @@ async function checkFirmwareBinaries() {
     if (mergedRes.ok && appRes.ok) {
       const mKb = Math.round(Number(mergedRes.headers.get("content-length") || 0) / 1024);
       const aKb = Math.round(Number(appRes.headers.get("content-length") || 0) / 1024);
-      binStatusEl.textContent = `Verified Release Ready • eyes_merged_0x0.bin (${mKb} KB) & firmware.bin (${aKb} KB)`;
+      binStatusEl.textContent = `Verified v2.0 Release • eyes_merged_0x0.bin (${mKb} KB) & firmware.bin (${aKb} KB)`;
       binStatusEl.style.color = "var(--ok)";
     } else {
       binStatusEl.textContent = "Run scripts/build_firmware.sh to populate firmware/release/*.bin";
@@ -305,7 +341,7 @@ if (!("serial" in navigator)) {
   btnConnectSerial.addEventListener("click", async () => {
     try {
       serialPort = await navigator.serial.requestPort({
-        filters: [{ usbVendorId: 0x303a }], // Espressif native ESP32-S3 USB-CDC/JTAG
+        filters: [{ usbVendorId: 0x303a }],
       });
       await serialPort.open({ baudRate: 115200 });
       appendLog("[USB] Connected to ESP32-S3 (115200 baud). Streaming live console...");
@@ -318,7 +354,6 @@ if (!("serial" in navigator)) {
       encoder.readable.pipeTo(serialPort.writable).catch(() => {});
       serialWriter = encoder.writable.getWriter();
 
-      // Request immediate I2C / battery diagnostic snapshot
       await serialWriter.write("i");
 
       (async () => {

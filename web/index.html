@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EYES — Open-Source Modular Desk Companion (Waveshare 1.75" AMOLED)</title>
+  <title>EYES v2 — Open-Source Modular Desk Companion (Waveshare 1.75" AMOLED)</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -19,14 +19,14 @@
     <div class="container topbar-inner">
       <div class="brand">
         <span class="brand-dot"></span>
-        <span>EYES</span>
+        <span>EYES v2</span>
         <span class="badge accent">SKU 31261</span>
       </div>
       <nav class="nav-links">
         <a href="#simulator">Live Eye Sim</a>
-        <a href="#viewer">3D CAD Viewer</a>
+        <a href="#viewer">3D Outfit Viewer</a>
         <a href="#hardware">Pinout &amp; BOM</a>
-        <a href="#printing">P1S Print &amp; Assembly</a>
+        <a href="#printing">P1S Plates</a>
         <a href="#flasher">Web Flasher</a>
       </nav>
     </div>
@@ -37,23 +37,24 @@
     <section id="simulator">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <span class="badge accent">100% OPEN-SOURCE • ZERO-SOLDER • ZERO-AMS</span>
+          <span class="badge accent">PHASE 2 • 100% OFFLINE • ZERO-SOLDER • ZERO-AMS</span>
           <h1>The modular <span>AMOLED</span> desk companion you actually own.</h1>
           <p>
             Built around the bare <strong>Waveshare ESP32-S3-Touch-AMOLED-1.75</strong> (466×466 round QSPI AMOLED,
-            6-axis IMU, ES8311 audio, AXP2101 PMIC). One universal magnetic N52 core; infinite snap-on character shells
-            starting with <strong>Grinchy</strong>, <strong>Scruffy Pup</strong>, and the <strong>Cyber Telemetry Gauge</strong>.
+            6-axis accel+gyro, dual ES7210 mics, ES8311 audio, PCF85063 RTC). Now featuring <strong>Snowglobe Shake Particles</strong>,
+            <strong>Desk-Knock Peek</strong>, <strong>Offline Mic Clap/Groove</strong>, <strong>Magic 8-Ball/Dice</strong>,
+            <strong>Nightstand Clock &amp; Pomodoro</strong>, and a <strong>Weeble-Wobble Rocker Base + Snap-On Outfits</strong>.
           </p>
           <div class="spec-pills">
             <span class="badge">ESP32-S3R8 240MHz</span>
-            <span class="badge">16MB Flash / 8MB OPI PSRAM</span>
-            <span class="badge">60 FPS CO5300 AMOLED</span>
-            <span class="badge">803040 1000mAh LiPo</span>
-            <span class="badge">10×3mm N52 Snap Core</span>
+            <span class="badge">QMI8658 Accel+Gyro</span>
+            <span class="badge">ES7210 Offline Mic RMS</span>
+            <span class="badge">Clock + Pomodoro</span>
+            <span class="badge">21 Watertight STLs</span>
           </div>
           <div class="cta-row">
-            <a class="btn primary" href="#viewer">Inspect 3D STLs</a>
-            <a class="btn" href="#flasher">Flash Firmware (.bin)</a>
+            <a class="btn primary" href="#viewer">Try 3D Outfits &amp; Rocker</a>
+            <a class="btn" href="#flasher">Flash v2.0 Firmware</a>
             <a class="btn" href="#printing">Bambu P1S Plates</a>
           </div>
         </div>
@@ -63,7 +64,7 @@
             <canvas id="eyeCanvas" width="466" height="466"></canvas>
           </div>
           <div class="sim-hint">
-            Click to pet • Drag to look • Double-click screen for on-device Touch Settings Menu
+            Click to pet • Drag to look • Double-click screen for Touch Menu • Test Phase 2 modes below
           </div>
 
           <div class="control-grid">
@@ -72,35 +73,48 @@
               <div class="btn-row" id="simCharRow"></div>
             </div>
             <div class="control-group">
-              <label>Emotion &amp; IMU Reactions</label>
+              <label>Emotions &amp; Peek</label>
               <div class="btn-row" id="simEmoRow"></div>
             </div>
             <div class="control-group">
               <label>OLED Eye Color</label>
               <div class="swatch-row" id="simColorRow"></div>
             </div>
-            <div class="btn-row">
-              <button class="btn sm" id="btnShake">Simulate IMU Shake (Dizzy)</button>
-              <button class="btn sm" id="btnMenu">Open Touch Menu</button>
-              <button class="btn sm" id="btnDebug">Open 7-Chip I2C Debug</button>
+            <div class="control-group">
+              <label>Phase 2 Interactive Modes &amp; Triggers</label>
+              <div class="btn-row">
+                <button class="btn sm primary" id="btnShake">Shake + Particles</button>
+                <button class="btn sm" id="btnKnock">Desk Knock Peek</button>
+                <button class="btn sm" id="btnClap">Mic Clap</button>
+                <button class="btn sm" id="btnGroove">Music Groove</button>
+                <button class="btn sm" id="btnOracle">8-Ball / Dice</button>
+                <button class="btn sm" id="btnClock">Night Clock</button>
+                <button class="btn sm" id="btnPomo">Pomodoro 25/5</button>
+                <button class="btn sm" id="btnMenu">Settings Menu</button>
+                <button class="btn sm" id="btnDebug">7-Chip I2C Debug</button>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 2: THREE.JS 3D CAD & REMIX VIEWER -->
+    <!-- SECTION 2: THREE.JS 3D CAD & OUTFIT VIEWER -->
     <section id="viewer">
       <div class="container">
         <div class="section-header">
           <div>
-            <h2>Interactive 3D CAD &amp; Filament Remix Viewer</h2>
+            <h2>Interactive 3D CAD, Outfits &amp; Rocker Viewer</h2>
             <p>
-              Loads the exact watertight parametric binary STLs generated by <code>build123d</code> directly from
-              <code>/cad/exports/stl/</code>. Toggle shells, explode the magnetic stack, and preview Bambu PLA Matte filament pairings.
+              Loads all <strong>21 watertight binary STLs</strong> directly from <code>/cad/exports/stl/</code>.
+              Mix shells with snap-on Sunglasses, Headphones, Mini Top Hat, Party Hat, Translucent Halo Diffuser,
+              and test the Weeble-Wobble Rocker Base!
             </p>
           </div>
-          <button class="btn sm" id="btnResetCam">Reset Camera</button>
+          <div class="btn-row">
+            <button class="btn sm primary" id="btnRockTap">Tap to Rock Base!</button>
+            <button class="btn sm" id="btnResetCam">Reset Camera</button>
+          </div>
         </div>
 
         <div class="viewer-layout">
@@ -109,30 +123,42 @@
             <div id="viewer3d"></div>
             <div class="viewer-overlay">
               <span class="badge">P1S Tolerance: 0.25mm Snap / Ø10.18mm N52</span>
-              <span class="badge">All 14 STLs Manifold-Verified</span>
+              <span class="badge">21/21 STLs Manifold-Verified</span>
             </div>
           </div>
 
-          <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card" style="display:flex;flex-direction:column;gap:12px;">
             <div class="control-group">
-              <label>Shell Configuration</label>
+              <label>Character Shell</label>
               <div class="btn-row" id="viewerPresetRow"></div>
+            </div>
+
+            <div class="control-group">
+              <label>Desk Base</label>
+              <div class="btn-row">
+                <button class="btn sm active" data-base-mode="dock">Charging Dock</button>
+                <button class="btn sm" data-base-mode="rocker">Weeble Rocker Base</button>
+                <button class="btn sm" data-base-mode="none">No Base</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>Phase 2 Snap-On Outfit Accessories</label>
+              <div class="btn-row">
+                <label class="btn sm" style="gap:5px;"><input type="checkbox" data-acc-toggle="acc_sunglasses" /> Sunglasses</label>
+                <label class="btn sm" style="gap:5px;"><input type="checkbox" data-acc-toggle="acc_headphones" /> Headphones</label>
+                <label class="btn sm" style="gap:5px;"><input type="checkbox" data-acc-toggle="acc_top_hat" /> Mini Top Hat</label>
+                <label class="btn sm" style="gap:5px;"><input type="checkbox" data-acc-toggle="acc_party_hat" /> Party Hat</label>
+                <label class="btn sm" style="gap:5px;"><input type="checkbox" data-acc-toggle="acc_diffuser" /> Halo Diffuser</label>
+              </div>
             </div>
 
             <div class="control-group">
               <label>Exploded Assembly View: <strong id="explodeVal" style="color:var(--accent)">0%</strong></label>
               <div class="slider-row">
                 <input type="range" id="explodeSlider" min="0" max="100" value="0" />
+                <label class="btn sm" style="gap:5px;"><input type="checkbox" id="toggleWireframe" /> Wire</label>
               </div>
-            </div>
-
-            <div class="btn-row">
-              <label class="btn sm" style="gap:6px;">
-                <input type="checkbox" id="toggleDock" checked /> Show Charging Dock
-              </label>
-              <label class="btn sm" style="gap:6px;">
-                <input type="checkbox" id="toggleWireframe" /> Wireframe Mesh
-              </label>
             </div>
 
             <div class="control-group">
@@ -141,15 +167,14 @@
                 <button class="btn sm" data-fil-slot="shell" data-fil-hex="">Default</button>
                 <button class="btn sm" data-fil-slot="shell" data-fil-hex="#5CB83C">Apple Green</button>
                 <button class="btn sm" data-fil-slot="shell" data-fil-hex="#C68B59">Latte Tan</button>
-                <button class="btn sm" data-fil-slot="shell" data-fil-hex="#3B82F6">Cobalt</button>
-                <button class="btn sm" data-fil-slot="shell" data-fil-hex="#E2E8F0">Ivory</button>
-                <button class="btn sm" data-fil-slot="accent" data-fil-hex="#D9363E">Red Accent</button>
-                <button class="btn sm" data-fil-slot="accent" data-fil-hex="#6B4423">Walnut</button>
+                <button class="btn sm" data-fil-slot="shell" data-fil-hex="#20242B">Matte Black</button>
+                <button class="btn sm" data-fil-slot="accent" data-fil-hex="#D9363E">Scarlet Red</button>
+                <button class="btn sm" data-fil-slot="accent" data-fil-hex="#06B6D4">Electric Cyan</button>
               </div>
             </div>
 
             <div class="control-group">
-              <label>Generated Watertight STLs (Direct Download)</label>
+              <label>All 21 Generated Watertight STLs</label>
               <div class="parts-list" id="partsList">
                 <div class="part-item">Loading manifest...</div>
               </div>
@@ -173,7 +198,7 @@
         </div>
 
         <div class="search-bar">
-          <input type="search" id="pinSearch" class="search-input" placeholder="Filter by GPIO, chip (CO5300, CST9217, AXP2101, ES8311, QMI8658), or I2C address (0x5A)..." />
+          <input type="search" id="pinSearch" class="search-input" placeholder="Filter by GPIO, chip (CO5300, CST9217, AXP2101, ES8311, ES7210, QMI8658), or I2C address..." />
         </div>
 
         <div class="table-wrap" style="margin-bottom:24px;">
@@ -220,9 +245,9 @@
             <div style="font-size:0.86rem;color:var(--muted);display:flex;flex-direction:column;gap:8px;">
               <div><strong style="color:var(--text)">1× Waveshare ESP32-S3-Touch-AMOLED-1.75</strong> — Bare board SKU 31261 + bundled 8Ω 2W speaker ($35)</div>
               <div><strong style="color:var(--text)">1× 803040 3.7V 1000mAh LiPo</strong> — 40×30×8 mm, MX1.25 2-pin ($7)</div>
-              <div><strong style="color:var(--text)">12–16× N52 10×3mm Disc Magnets</strong> — Press-fit Ø10.18mm pockets ($10/pack)</div>
-              <div><strong style="color:var(--text)">~200g Bambu PLA Matte</strong> — Charcoal, Apple Green, Red, White, Tan, Walnut ($5)</div>
-              <div><strong style="color:var(--text)">Optional:</strong> MicroSD card (FAT32 `/sounds/*.wav`), M12 washers for Dock ballast, 4× Ø8mm silicone feet.</div>
+              <div><strong style="color:var(--text)">16–20× N52 10×3mm Disc Magnets</strong> — Press-fit Ø10.18mm pockets ($10/pack)</div>
+              <div><strong style="color:var(--text)">~280g Bambu PLA Matte</strong> — Single-color Black OR multi-plate zero-AMS colors + Translucent PLA for Halo Ring</div>
+              <div><strong style="color:var(--text)">Ballast:</strong> US Quarters, M12 nuts/washers, or dry sand inside the Weeble-Wobble Rocker Base &amp; Charging Dock.</div>
             </div>
           </div>
         </div>
@@ -236,8 +261,8 @@
           <div>
             <h2>Bambu Lab P1S Build Plates &amp; Assembly Walkthrough</h2>
             <p>
-              Zero-AMS friendly: every color accent is a separate snap-fit print. Open the pre-oriented <code>.3mf</code> plates
-              directly in Bambu Studio (<code>0.20mm</code> Structural for Core/Dock, <code>0.16mm</code> Optimal for Characters).
+              Zero-AMS friendly: open any geometry <code>.3mf</code> plate in Bambu Studio, OR use the pre-sliced
+              all-black P1S <code>.gcode.3mf</code> files in <code>cad/exports/sliced/</code> ready for SD card launch!
             </p>
           </div>
         </div>
@@ -268,14 +293,14 @@
           <div class="card">
             <h3 style="margin-bottom:12px;">Magnet Polarity Standard (N52 10×3 mm)</h3>
             <p style="font-size:0.88rem;color:var(--muted);margin-bottom:12px;">
-              Keep every shell, hat, antler, and dock 100% interchangeable by following one rule:
+              Keep every shell, hat, antler, rocker base, and dock 100% interchangeable:
             </p>
-            <div class="code-box" style="margin-bottom:14px;">CORE (core_body flange)       -->  NORTH-OUT (Sharpie dot facing OUT)
-SHELLS (Grinchy / Pup / Cyber)-->  SOUTH-IN  (Attracts to Sharpie dot)
-HATS, ANTLER &amp; CHARGING DOCK  -->  SOUTH-IN  (Attracts to Core &amp; Crown)</div>
+            <div class="code-box" style="margin-bottom:14px;">CORE (core_body flange)            -->  NORTH-OUT (Sharpie dot OUT)
+SHELLS (Grinchy / Pup / Cyber)     -->  SOUTH-IN  (Attracts to dot)
+HATS, ANTLER, DOCK &amp; ROCKER BASE   -->  SOUTH-IN  (Attracts to Core)</div>
             <p style="font-size:0.86rem;color:var(--muted);">
-              <strong>Bambu Lab P1S Slicer Quick Reference:</strong> Textured PEI plate @ 55 °C, 4 walls (1.68 mm perimeter strength around magnet seats),
-              15% Gyroid infill, 0% supports for Core/Dock/Cyber/Hat Brim/Pom/Antler, Tree (Build Plate Only) for Grinchy fur crown &amp; Pup ears.
+              <strong>Weeble-Wobble Tip:</strong> Fill the Rocker Base cavity with 2 stacks of US quarters (or M12 hex nuts/sand)
+              before snapping <code>rocker_base_cap.stl</code> shut for a super-satisfying weighted wobble!
             </p>
           </div>
         </div>
@@ -287,10 +312,10 @@ HATS, ANTLER &amp; CHARGING DOCK  -->  SOUTH-IN  (Attracts to Core &amp; Crown)<
       <div class="container">
         <div class="section-header">
           <div>
-            <h2>Firmware Release &amp; Web Serial Hub</h2>
+            <h2>Firmware v2.0 Release &amp; Web Serial Hub</h2>
             <p>
-              Pre-compiled for ESP32-S3R8 (16MB QIO Flash, 8MB OPI PSRAM) — 100% offline-first. Flash once at
-              <code>0x0</code> using <code>eyes_merged_0x0.bin</code> or connect over Chrome/Edge Web Serial to inspect live telemetry.
+              Pre-compiled for ESP32-S3R8 (16MB QIO Flash, 8MB OPI PSRAM) — 100% offline-first. Flash at
+              <code>0x0</code> using <code>eyes_merged_0x0.bin</code> or connect via Chrome/Edge Web Serial.
             </p>
           </div>
           <span class="badge" id="binStatus">Checking firmware binaries...</span>
@@ -313,19 +338,19 @@ HATS, ANTLER &amp; CHARGING DOCK  -->  SOUTH-IN  (Attracts to Core &amp; Crown)<
           </div>
 
           <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-            <h3>2. Chrome / Edge Web Serial Console &amp; Diagnostics</h3>
+            <h3>2. Chrome / Edge Web Serial Console &amp; Remote Triggers</h3>
             <p style="font-size:0.85rem;color:var(--muted);">
-              Connect over USB-C to verify all 7 I2C chips, check live AXP2101 battery telemetry, or trigger characters remotely:
+              Connect over USB-C to verify all 7 I2C chips, check live gyro/mic telemetry, or test Phase 2 modes remotely:
             </p>
             <div class="btn-row">
               <button class="btn primary sm" id="btnConnectSerial">Connect Waveshare USB-C</button>
-              <button class="btn sm" data-serial-cmd="i">Scan 7 I2C Chips</button>
-              <button class="btn sm" data-serial-cmd="1">Grinchy</button>
-              <button class="btn sm" data-serial-cmd="2">Pup</button>
-              <button class="btn sm" data-serial-cmd="3">Orbit</button>
-              <button class="btn sm" data-serial-cmd="d">Dizzy</button>
+              <button class="btn sm" data-serial-cmd="i">Scan 7 I2C</button>
+              <button class="btn sm" data-serial-cmd="d">Dizzy+Particles</button>
+              <button class="btn sm" data-serial-cmd="k">Knock Peek</button>
+              <button class="btn sm" data-serial-cmd="8">Roll 8-Ball</button>
+              <button class="btn sm" data-serial-cmd="c">Clock/Pomo</button>
             </div>
-            <div class="serial-log" id="serialLog">[EYES] Ready. Connect Waveshare ESP32-S3-Touch-AMOLED-1.75 via USB-C.
+            <div class="serial-log" id="serialLog">[EYES v2.0] Ready. Connect Waveshare ESP32-S3-Touch-AMOLED-1.75 via USB-C.
 </div>
           </div>
         </div>
@@ -335,7 +360,7 @@ HATS, ANTLER &amp; CHARGING DOCK  -->  SOUTH-IN  (Attracts to Core &amp; Crown)<
 
   <footer>
     <div class="container">
-      EYES Open-Source Desk Companion • MIT License • Engineered for Waveshare ESP32-S3-Touch-AMOLED-1.75 (SKU 31261) &amp; Bambu Lab P1S
+      EYES v2 Open-Source Desk Companion • MIT License • Waveshare ESP32-S3-Touch-AMOLED-1.75 (SKU 31261) &amp; Bambu Lab P1S
     </div>
   </footer>
 

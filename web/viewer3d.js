@@ -1,6 +1,9 @@
 /**
- * EYES Three.js Interactive 3D CAD & Filament Remix Viewer
- * Dynamically loads real generated binary STLs directly from ../cad/exports/stl/
+ * EYES Three.js Interactive 3D CAD & Outfit Remix Viewer (Phase 2)
+ * Dynamically loads all 21 watertight binary STLs directly from ../cad/exports/stl/
+ * Supports Shell Presets, Base Switcher (Charging Dock / Weeble Rocker / None),
+ * Phase 2 Outfit Toggles (Sunglasses, Headphones, Mini Top Hat, Party Hat, Halo Diffuser),
+ * Exploded View, Filament Colors, and physical Weeble-Wobble Rocking simulation!
  */
 
 import * as THREE from "three";
@@ -10,31 +13,31 @@ import { STLLoader } from "three/addons/loaders/STLLoader.js";
 export const CONFIG_PRESETS = {
   grinchy_hat: {
     label: "Grinchy + Santa Hat",
-    groups: ["core", "grinchy", "grinchy_hat", "dock"],
+    groups: ["core", "grinchy", "grinchy_hat"],
     excludeIds: ["grinchy_fur_crown"],
     eyeHex: "#B8F520",
   },
   grinchy_crown: {
     label: "Grinchy + Fur Crown",
-    groups: ["core", "grinchy", "dock"],
+    groups: ["core", "grinchy"],
     excludeIds: [],
     eyeHex: "#B8F520",
   },
   pup: {
     label: "Scruffy Pup + Antler",
-    groups: ["core", "pup", "dock"],
+    groups: ["core", "pup"],
     excludeIds: [],
     eyeHex: "#F59E20",
   },
   cyber: {
-    label: "Cyber Telemetry Shell",
-    groups: ["core", "cyber", "dock"],
+    label: "Cyber Telemetry",
+    groups: ["core", "cyber"],
     excludeIds: [],
     eyeHex: "#30E2FF",
   },
   bare_core: {
     label: "Universal Core Only",
-    groups: ["core", "dock"],
+    groups: ["core"],
     excludeIds: [],
     eyeHex: "#30E2FF",
   },
@@ -49,14 +52,23 @@ export class CadViewer3D {
     this.partSpecs = new Map();
 
     this.activePreset = "grinchy_hat";
-    this.explodeFactor = 0.0;
-    this.showDock = true;
-    this.wireframe = false;
-    this.colorOverrides = {
-      core: null,
-      shell: null,
-      accent: null,
+    this.baseMode = "dock"; // "dock" | "rocker" | "none"
+    this.accessories = {
+      acc_sunglasses: false,
+      acc_headphones: false,
+      acc_top_hat: false,
+      acc_party_hat: false,
+      acc_diffuser: false,
     };
+
+    this.explodeFactor = 0.0;
+    this.wireframe = false;
+    this.colorOverrides = { core: null, shell: null, accent: null };
+
+    // Damped Weeble-Wobble rocking physics
+    this.rockAngle = 0;
+    this.rockVel = 0;
+    this.lastFrameTs = performance.now();
 
     this._initScene();
     this._animate();
@@ -69,7 +81,7 @@ export class CadViewer3D {
     this.scene = new THREE.Scene();
 
     this.camera = new THREE.PerspectiveCamera(36, w / h, 1, 1500);
-    this.camera.position.set(115, 78, 175);
+    this.camera.position.set(122, 82, 185);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setSize(w, h);
@@ -83,7 +95,6 @@ export class CadViewer3D {
     this.controls.dampingFactor = 0.07;
     this.controls.target.set(0, -10, 0);
 
-    // Crisp studio 3-point lighting
     const hemi = new THREE.HemisphereLight(0xdbe8ff, 0x1b2030, 0.9);
     this.scene.add(hemi);
 
@@ -99,12 +110,20 @@ export class CadViewer3D {
     fill.position.set(0, -80, 120);
     this.scene.add(fill);
 
-    // Subtle build-plate floor grid
     const grid = new THREE.GridHelper(240, 24, 0x2a3650, 0x171f30);
-    grid.position.y = -60;
+    grid.position.y = -72;
     this.scene.add(grid);
 
-    // Simulated glowing AMOLED glass disc mounted inside the Universal Core!
+    // Pivot group anchored at bottom contact point so Weeble-Wobble rocks naturally!
+    this.rockPivot = new THREE.Group();
+    this.rockPivot.position.set(0, -72, 0);
+    this.scene.add(this.rockPivot);
+
+    this.rootGroup = new THREE.Group();
+    this.rootGroup.position.set(0, 72, 0);
+    this.rockPivot.add(this.rootGroup);
+
+    // Simulated glowing AMOLED glass disc inside Universal Core
     const screenGeo = new THREE.CircleGeometry(21.9, 64);
     this.screenMat = new THREE.MeshStandardMaterial({
       color: 0x05070a,
@@ -114,18 +133,14 @@ export class CadViewer3D {
     });
     this.screenDisc = new THREE.Mesh(screenGeo, this.screenMat);
     this.screenDisc.position.set(0, 0, -1.6);
-    this.scene.add(this.screenDisc);
+    this.rootGroup.add(this.screenDisc);
 
-    // Glowing pair of eye pills right on the AMOLED face
     this.eyeGlowMat = new THREE.MeshBasicMaterial({ color: 0xb8f520 });
     this.eyeLeft = new THREE.Mesh(new THREE.CircleGeometry(5.6, 32), this.eyeGlowMat);
     this.eyeRight = new THREE.Mesh(new THREE.CircleGeometry(5.6, 32), this.eyeGlowMat);
     this.eyeLeft.position.set(-8.5, 0.5, -1.4);
     this.eyeRight.position.set(8.5, 0.5, -1.4);
-    this.scene.add(this.eyeLeft, this.eyeRight);
-
-    this.rootGroup = new THREE.Group();
-    this.scene.add(this.rootGroup);
+    this.rootGroup.add(this.eyeLeft, this.eyeRight);
 
     window.addEventListener("resize", () => this._onResize());
   }
@@ -163,10 +178,13 @@ export class CadViewer3D {
               stlUrl,
               (geom) => {
                 geom.computeVertexNormals();
+                const isDiffuser = spec.group === "acc_diffuser";
                 const mat = new THREE.MeshStandardMaterial({
                   color: new THREE.Color(spec.color),
-                  roughness: 0.48,
+                  roughness: isDiffuser ? 0.25 : 0.48,
                   metalness: 0.08,
+                  transparent: isDiffuser,
+                  opacity: isDiffuser ? 0.62 : 1.0,
                 });
                 const mesh = new THREE.Mesh(geom, mat);
                 mesh.name = spec.id;
@@ -200,13 +218,27 @@ export class CadViewer3D {
     this.applyState();
   }
 
-  setExplode(value01) {
-    this.explodeFactor = Math.max(0, Math.min(1, value01));
+  setBaseMode(mode) {
+    this.baseMode = mode; // "dock" | "rocker" | "none"
+    if (mode === "rocker") this.impulseRock();
     this.applyState();
   }
 
-  setShowDock(flag) {
-    this.showDock = !!flag;
+  setAccessory(groupKey, enabled) {
+    if (!(groupKey in this.accessories)) return;
+    // Keep top-hat & party-hat mutually exclusive so they don't collide on the crown magnet!
+    if (enabled && groupKey === "acc_top_hat") this.accessories.acc_party_hat = false;
+    if (enabled && groupKey === "acc_party_hat") this.accessories.acc_top_hat = false;
+    this.accessories[groupKey] = !!enabled;
+    this.applyState();
+  }
+
+  impulseRock() {
+    this.rockVel = 2.6;
+  }
+
+  setExplode(value01) {
+    this.explodeFactor = Math.max(0, Math.min(1, value01));
     this.applyState();
   }
 
@@ -221,7 +253,7 @@ export class CadViewer3D {
   }
 
   resetCamera() {
-    this.camera.position.set(115, 78, 175);
+    this.camera.position.set(122, 82, 185);
     this.controls.target.set(0, -10, 0);
     this.controls.update();
   }
@@ -231,16 +263,28 @@ export class CadViewer3D {
     if (!preset) return;
 
     this.eyeGlowMat.color.set(preset.eyeHex);
+    const crownOverride = this.accessories.acc_top_hat || this.accessories.acc_party_hat;
 
     for (const [id, mesh] of this.meshes.entries()) {
       const spec = this.partSpecs.get(id);
       if (!spec) continue;
 
-      let visible = preset.groups.includes(spec.group) && !preset.excludeIds.includes(id);
-      if (spec.group === "dock" && !this.showDock) visible = false;
+      let visible = false;
+      if (spec.group === "dock") {
+        visible = this.baseMode === "dock";
+      } else if (spec.group === "rocker") {
+        visible = this.baseMode === "rocker";
+      } else if (spec.group in this.accessories) {
+        visible = !!this.accessories[spec.group];
+      } else {
+        visible = preset.groups.includes(spec.group) && !preset.excludeIds.includes(id);
+        // Hide preset crown/hat/antler if user puts on Mini Top Hat or Party Hat
+        if (crownOverride && (spec.group === "grinchy_hat" || id === "grinchy_fur_crown" || id === "pup_antler_band")) {
+          visible = false;
+        }
+      }
       mesh.visible = visible;
 
-      // Interpolate assembled -> exploded position
       const [ax, ay, az] = spec.assembly_pos;
       const [ex, ey, ez] = spec.explode_offset;
       mesh.position.set(
@@ -249,16 +293,15 @@ export class CadViewer3D {
         az + ez * this.explodeFactor
       );
 
-      // Apply filament color overrides cleanly by role
       let targetHex = spec.color;
-      if ((spec.group === "core" || spec.group === "dock") && this.colorOverrides.core) {
+      if ((spec.group === "core" || spec.group === "dock" || spec.group === "rocker") && this.colorOverrides.core) {
         targetHex = this.colorOverrides.core;
       } else if (
         (id === "grinchy_shell" || id === "grinchy_fur_crown" || id === "pup_shell" || id.startsWith("pup_ear") || id === "cyber_telemetry_shell") &&
         this.colorOverrides.shell
       ) {
         targetHex = this.colorOverrides.shell;
-      } else if ((id === "grinchy_hat_body" || id === "pup_antler_band") && this.colorOverrides.accent) {
+      } else if ((id === "grinchy_hat_body" || id === "pup_antler_band" || id === "acc_headphones_band" || id === "acc_party_hat") && this.colorOverrides.accent) {
         targetHex = this.colorOverrides.accent;
       }
 
@@ -269,6 +312,22 @@ export class CadViewer3D {
 
   _animate() {
     requestAnimationFrame(() => this._animate());
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - this.lastFrameTs) / 1000);
+    this.lastFrameTs = now;
+
+    // Damped spring pendulum wobble when Rocker Base is tapped
+    if (Math.abs(this.rockAngle) > 0.001 || Math.abs(this.rockVel) > 0.001) {
+      const k = 28.0;
+      const damp = 2.6;
+      const acc = -k * this.rockAngle - damp * this.rockVel;
+      this.rockVel += acc * dt;
+      this.rockAngle += this.rockVel * dt;
+      this.rockPivot.rotation.z = this.rockAngle;
+    } else {
+      this.rockPivot.rotation.z = 0;
+    }
+
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
   }

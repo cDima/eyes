@@ -1,56 +1,78 @@
-# Good Morning! Your EYES Desk Companion Is Ready
+# Good Morning! EYES v2.0 (Phase 2 Polish) Is Built, Verified & Ready
 
-Everything built, verified, and pushed cleanly overnight—parametric CAD (`14` watertight STLs + `5` Bambu Lab P1S `.3mf` plates), compiled ESP32-S3 firmware (`firmware.bin` + merged `eyes_merged_0x0.bin`), hardware docs, and the interactive Three.js web hub.
-
----
-
-## 1. What to Slice & Print First on Your Bambu Lab P1S
-
-Open these ready-to-slice `.3mf` plates in **Bambu Studio** (already oriented flat on the PEI plate, zero AMS purges required):
-
-1. **Print First — Core + Weighted Dock (`Matte Charcoal PLA`):**
-   - File: [`cad/exports/plates/plate1_core_and_dock_charcoal.3mf`](./cad/exports/plates/plate1_core_and_dock_charcoal.3mf)
-   - Parts: `core_body`, `core_backplate`, `charging_dock_base`, `charging_dock_cap` (~111 g)
-   - Settings: `0.20 mm` Standard, **4 wall loops**, `15%` Gyroid, **0 supports**.
-2. **Print Second — Grinchy Hero Shell (`Apple / Grinch Green PLA Matte`):**
-   - File: [`cad/exports/plates/plate2_grinchy_green.3mf`](./cad/exports/plates/plate2_grinchy_green.3mf)
-   - Parts: `grinchy_shell`, `grinchy_fur_crown` (~21 g)
-   - Settings: `0.16 mm` Optimal, 3–4 walls, `15%` Gyroid, Tree Supports (Build Plate Only) if desired for fur tips.
-3. **Print Third — Grinchy Santa Hat (`Red` + `White`, Zero-AMS):**
-   - File: [`cad/exports/plates/plate3_grinchy_hat_red_and_white.3mf`](./cad/exports/plates/plate3_grinchy_hat_red_and_white.3mf) (or slice individual STLs from `cad/exports/stl/`: `grinchy_hat_body.stl` in Red, then `grinchy_hat_brim.stl` + `grinchy_hat_pom.stl` in White).
-4. **Print Fourth (Optional Co-Hero & Bonus):**
-   - Scruffy Pup + Twig Antler: [`cad/exports/plates/plate4_pup_tan_and_antler.3mf`](./cad/exports/plates/plate4_pup_tan_and_antler.3mf) (Tan shell/ears + Dark Brown antler)
-   - Cyber Telemetry Desk Gauge: [`cad/exports/plates/plate5_cyber_telemetry_charcoal.3mf`](./cad/exports/plates/plate5_cyber_telemetry_charcoal.3mf)
-
-> **Magnet Polarity Rule (`10×3 mm` N52):** Put a Sharpie dot on one face of your magnet stack. Press all **Core** magnets with the **dot facing OUT**, and all **Shell, Hat, Antler, and Dock** magnets with the **dot facing IN** so every accessory snaps interchangeably.
+Both Phase 1 and Phase 2 are complete, verified end-to-end, compiled, sliced for your **Bambu Lab P1S**, and pushed to **`https://github.com/cDima/eyes`** (live web hub at **`https://cdima.github.io/eyes/`**).
 
 ---
 
-## 2. Exact Command to Flash Your Waveshare 1.75" Board Today
+## What's New in Phase 2
 
-1. **Before plugging in any `803040` LiPo battery:** Check RED (`+`) and BLACK (`-`) wire order against the PCB `BAT` silkscreen! See [`hardware/LIPO_POLARITY_SAFETY.md`](./hardware/LIPO_POLARITY_SAFETY.md).
-2. Plug the bare **Waveshare ESP32-S3-Touch-AMOLED-1.75 (SKU 31261)** into your Mac via a data-capable USB-C cable (hold `BOOT` while plugging in if the serial port doesn't appear).
-3. Run this single command from the repo root (using the already-installed `esptool` in `.venv-pio`, or global `esptool`):
+1. **Firmware v2.0 (`/firmware/`, 100% Offline-First, 0 Errors, 0 Warnings):**
+   - **QMI8658 Accel + Gyro Physics:** Smooth gravity pupil tracking, **Shake-to-Snowglobe / Dizzy Mode** (snowflakes for Grinchy, golden sparkles for Pup, cyan matrix dots for Orbit + chime), and **"Don't Wake Me" Desk-Knock Wake** (small bump cracks one eye open suspiciously; big bump triggers a grumpy/startled wake).
+   - **Magic 8-Ball & Dice Mode:** Launch from Settings Menu (`8-Ball`) → shake or tap to roll **Grinchy 8-Ball** (sarcastic yes/no answers), **D6**, or **D20**.
+   - **ES7210 Dual-Mic Offline Audio Reactivity:** Local RMS capture on Core 0 (zero cloud/Wi-Fi) — sharp claps trigger a startled blink; sustained music/voice makes the pupils groove & bounce softly with EQ pulse bars. Includes **Mic Enable + Low/Med/High Sensitivity** in the Touch Menu.
+   - **Quick-Flip Utility Mode (Swipe Up or Triple-Tap):** Switch instantly between a dimmable **PCF85063 RTC Nightstand Clock** (`+1 Hr` / `+1 Mn` / `Dim` touch controls) and a **25/5 Pomodoro Focus Timer** with a circular progress arc and reactive mini character eyes (narrowed Focus brow vs. smiling Break squint).
+   - **ESP-NOW Desk Buddy Stub:** Toggleable in `Settings → Mic/Sync` (**OFF by default** for zero radio power draw). When enabled, two `eyes` bots on the same desk detect each other and trigger synced glances & chirps.
+   - **Full NVS Persistence:** Every new toggle (mic reactivity, sensitivity, clock/pomodoro tab, ESP-NOW buddy mode) survives reboots.
+
+2. **Phase 2 Snap-On CAD Outfits & Rocker Base (`21/21` Watertight STLs + `6/6` `.3mf` Plates):**
+   - **Magnetic Accessories Pack (`cad/shells/accessories_pack.py`):** Aviator/Pixel **Sunglasses** (bezel-lip hooks), Over-Ear **Headphones Band**, Magnetic **Mini Top Hat**, Magnetic **Party Hat**, and a snap-in **Translucent Halo Diffuser Ring** (`acc_halo_diffuser_ring.stl` — print in translucent white/green PLA!).
+   - **Weeble-Wobble Rocker Base (`cad/shells/rocker_base.py`):** Gently curved weighted rocking base (`rocker_base_body.stl` + `rocker_base_cap.stl`) with an internal ballast chamber sized for US quarters, M12 washers/nuts, or dry sand so tapping the bot rocks it while the QMI8658 IMU reacts!
+
+3. **Interactive Web Hub v2 (`/web/`):**
+   - **Three.js 3D Outfit & Rocker Viewer:** Loads all `21` binary STLs, lets you toggle Sunglasses, Headphones, Mini Top Hat, Party Hat, Translucent Halo Diffuser, switch between **Charging Dock** and **Weeble-Wobble Rocker Base**, and click **Tap to Rock Base!** to watch the damped wobble physics.
+   - **466×466 Live Eye Simulator:** Test Shake+Particles, Desk-Knock Peek, Mic Clap, Music Groove, Magic 8-Ball/D6/D20, and Nightstand Clock / Pomodoro Flip Mode right in your browser.
+
+---
+
+## 1. Ready-to-Print Bambu Lab P1S Plates
+
+### Option A: One-Color Matte Black Pre-Sliced `.gcode.3mf` (Ready for P1S MicroSD Card / Bambu Handy!)
+Already sliced by Bambu Studio (`Bambu Lab P1S 0.4 nozzle`, `0.20 mm`, 4 walls, `15%` Gyroid, Textured PEI `55 °C`, `220 °C` PLA Matte, auto tree supports on build plate only):
+
+1. **[EYES_1_Core_And_Accessories_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_1_Core_And_Accessories_Black_P1S.gcode.3mf)** — **8 parts on 1 plate** (`2h 57m`, `92.1 g`)
+2. **[EYES_2_Dock_And_All_3_Shells_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_2_Dock_And_All_3_Shells_Black_P1S.gcode.3mf)** — **6 parts on 1 plate** (`4h 50m`, `165.9 g`)
+3. **[EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf)** — **All 7 Phase 2 parts on 1 plate** (Rocker Base + Cap + Sunglasses + Headphones + Mini Top Hat + Party Hat + Halo Ring)
+
+Upload all 3 straight to your P1S microSD card over LAN FTPS (then launch from **Bambu Handy → Devices → MicroSD Card → Models**):
+```bash
+cd /Users/yuliavostrikova/cdima/eyes
+./scripts/upload_to_p1s.sh <PRINTER_IP> <8_DIGIT_ACCESS_CODE>
+```
+
+### Option B: Zero-AMS Multi-Color Geometry Plates (`cad/exports/plates/`)
+Open directly in Bambu Studio by color:
+- `plate1_core_and_dock_charcoal.3mf` (Core + Dock — Matte Charcoal)
+- `plate2_grinchy_green.3mf` (Grinchy + Fur Crown — Apple Green)
+- `plate3_grinchy_hat_red_and_white.3mf` (Santa Hat — Red + White)
+- `plate4_pup_tan_and_antler.3mf` (Scruffy Pup + Twig Antler — Tan + Walnut)
+- `plate5_cyber_telemetry_charcoal.3mf` (Cyber Telemetry Gauge — Charcoal)
+- `plate6_phase2_accessories_and_rocker.3mf` (Rocker Base + Sunglasses + Headphones + Mini Top Hat + Party Hat + Halo Diffuser Ring)
+
+---
+
+## 2. Flash Verified Firmware v2.0 Once Your Board Arrives Today
+
+> **Safety Reminder:** Always check `803040` LiPo **RED (`+`) / BLACK (`-`)** polarity against the Waveshare `BAT` silkscreen before plugging in! See [`hardware/LIPO_POLARITY_SAFETY.md`](./hardware/LIPO_POLARITY_SAFETY.md).
 
 ```bash
+cd /Users/yuliavostrikova/cdima/eyes
 ./.venv-pio/bin/esptool --chip esp32s3 --port /dev/cu.usbmodem* --baud 921600 \
   write-flash --flash-mode qio --flash-freq 80m --flash-size 16MB \
   0x0 firmware/release/eyes_merged_0x0.bin
 ```
 
-4. **5-Second Board Verification:** Once Grinchy's glowing yellow-green eyes appear, **double-tap** the AMOLED → tap **Debug** → confirm all **7 I2C chips** (`0x18, 0x20, 0x34, 0x40, 0x51, 0x5A, 0x6B`) light up green!
+### Verified v2.0 Release Checksums (SHA-256)
+- `firmware/release/eyes_merged_0x0.bin` (`1.1 MB`, `1,200,384` bytes): `6b0f4bc600e6cba1ec123d5ec4151df4341bd43b98e9fc02e5d09975cdad2e48`
+- `firmware/release/firmware.bin` (`1.1 MB`, `1,134,848` bytes): `39d84c6717d9bdb4c16254f00aadc99de3e554243f7f93656f33952da74fa86d`
 
 ---
 
-## 3. How to Open the Interactive Web Hub
+## 3. Open the Interactive Web Hub
 
-### Locally (Zero Build Step)
-```bash
-cd /Users/yuliavostrikova/cdima/eyes
-python3 -m http.server 8000
-```
-Then open **[http://localhost:8000/web/](http://localhost:8000/web/)** in Chrome or Edge (enables Web Serial live diagnostics over USB-C!).
-
-### GitHub & GitHub Pages
-- **Repository:** `https://github.com/cDima/eyes`
-- **GitHub Pages:** Enable Pages in repo Settings → Pages → Source: `Deploy from a branch` (`main` / `/ (root)`). The root `index.html` automatically redirects to `/web/index.html`, and all Three.js STLs + firmware download links resolve cleanly at `https://cdima.github.io/eyes/`.
+- **Live GitHub Pages:** **`https://cdima.github.io/eyes/`**
+- **Local Preview:**
+  ```bash
+  cd /Users/yuliavostrikova/cdima/eyes
+  python3 -m http.server 8000
+  # Open http://localhost:8000/web/
+  ```
