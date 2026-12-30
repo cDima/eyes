@@ -29,6 +29,7 @@ else
     "$SLICED_DIR/EYES_1_Core_And_Accessories_Black_P1S.gcode.3mf"
     "$SLICED_DIR/EYES_2_Dock_And_All_3_Shells_Black_P1S.gcode.3mf"
     "$SLICED_DIR/EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf"
+    "$SLICED_DIR/EYES_4_Avocado_Standing_Black_P1S.gcode.3mf"
   )
 fi
 

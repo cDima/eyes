@@ -79,6 +79,7 @@ static void handleSerialDebugCommands() {
         case '1': s_settings.character = CHAR_GRINCHY; s_settings.colorId = COLOR_YELLOW_GREEN; settingsSave(s_settings); break;
         case '2': s_settings.character = CHAR_PUP;     s_settings.colorId = COLOR_WARM_AMBER;   settingsSave(s_settings); break;
         case '3': s_settings.character = CHAR_ORBIT;   s_settings.colorId = COLOR_ICE_CYAN;     settingsSave(s_settings); break;
+        case '4': s_settings.character = CHAR_AVOCADO; s_settings.colorId = COLOR_PURE_WHITE;   settingsSave(s_settings); break;
         case 'h': eyeEngineTriggerEmotion(s_eyes, EMO_HAPPY, 3500, now); audioPlay(SFX_PET); break;
         case 'd': eyeEngineTriggerEmotion(s_eyes, EMO_DIZZY, 4200, now); audioPlay(SFX_DIZZY); break;
         case 'k': eyeEngineTriggerEmotion(s_eyes, EMO_PEEK,  2200, now); audioPlay(SFX_KNOCK_PEEK); break;

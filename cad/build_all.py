@@ -38,6 +38,12 @@ from cad.shells.rocker_base import (  # noqa: E402
     build_rocker_base_body,
     build_rocker_base_cap,
 )
+from cad.shells.avocado_shell import (  # noqa: E402
+    build_avocado_leaf_stem,
+    build_avocado_leg_left,
+    build_avocado_leg_right,
+    build_avocado_shell,
+)
 from cad.shells.cyber_telemetry_shell import build_cyber_telemetry_shell  # noqa: E402
 from cad.shells.grinchy_shell import (  # noqa: E402
     build_grinchy_fur_crown,
@@ -279,6 +285,47 @@ PART_SPECS: Dict[str, dict] = {
         "assembly_rot_deg": [-90.0, 0.0, 0.0],
         "explode_offset": [0.0, -18.0, -4.0],
     },
+    # --- Phase 3 Standing Articulated Avocado Pack ---
+    "avocado_shell": {
+        "builder": build_avocado_shell,
+        "group": "avocado",
+        "label": "Standing Avocado Pear Shell",
+        "filament": "Avocado Green PLA Matte",
+        "color": "#74A832",
+        "assembly_pos": [0.0, 0.0, P.SHELL_FRONT_THICK],
+        "assembly_rot_deg": [0.0, 180.0, 0.0],
+        "explode_offset": [0.0, 0.0, 26.0],
+    },
+    "avocado_leaf_stem": {
+        "builder": build_avocado_leaf_stem,
+        "group": "avocado",
+        "label": "Avocado Cute Leaf & Stem",
+        "filament": "Forest Leaf Green PLA Matte",
+        "color": "#3F7D20",
+        "assembly_pos": [0.0, 52.5, -10.5],
+        "assembly_rot_deg": [0.0, 0.0, 0.0],
+        "explode_offset": [0.0, 28.0, 18.0],
+    },
+    "avocado_leg_left": {
+        "builder": build_avocado_leg_left,
+        "group": "avocado",
+        "label": "Avocado Articulated Left Leg",
+        "filament": "Dark Espresso Brown PLA Matte",
+        "color": "#5C3A21",
+        "assembly_pos": [-16.5, -63.5, -7.8],
+        "assembly_rot_deg": [-90.0, 180.0, 0.0],
+        "explode_offset": [-10.0, -24.0, 14.0],
+    },
+    "avocado_leg_right": {
+        "builder": build_avocado_leg_right,
+        "group": "avocado",
+        "label": "Avocado Articulated Right Leg",
+        "filament": "Dark Espresso Brown PLA Matte",
+        "color": "#5C3A21",
+        "assembly_pos": [16.5, -63.5, -7.8],
+        "assembly_rot_deg": [-90.0, 180.0, 0.0],
+        "explode_offset": [10.0, -24.0, 14.0],
+    },
 }
 
 
@@ -317,6 +364,12 @@ PLATE_LAYOUTS: Dict[str, List[Tuple[str, float, float]]] = {
         ("acc_halo_diffuser_ring", 54.0, 24.0),
         ("acc_sunglasses", -56.0, 86.0),
         ("acc_party_hat", 44.0, 88.0),
+    ],
+    "plate7_avocado_standing_buddy.3mf": [
+        ("avocado_shell", -26.0, 0.0),
+        ("avocado_leaf_stem", 42.0, 42.0),
+        ("avocado_leg_left", 42.0, -16.0),
+        ("avocado_leg_right", 72.0, -16.0),
     ],
 }
 

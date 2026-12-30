@@ -638,6 +638,126 @@
         -18.0,
         -4.0
       ]
+    },
+    {
+      "id": "avocado_shell",
+      "label": "Standing Avocado Pear Shell",
+      "group": "avocado",
+      "filament": "Avocado Green PLA Matte",
+      "color": "#74A832",
+      "stl": "cad/exports/stl/avocado_shell.stl",
+      "dims_mm": [
+        79.19,
+        97.75,
+        20.8
+      ],
+      "volume_cm3": 59.09,
+      "est_weight_g": 30.8,
+      "assembly_pos": [
+        0.0,
+        0.0,
+        2.6
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        180.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        0.0,
+        26.0
+      ]
+    },
+    {
+      "id": "avocado_leaf_stem",
+      "label": "Avocado Cute Leaf & Stem",
+      "group": "avocado",
+      "filament": "Forest Leaf Green PLA Matte",
+      "color": "#3F7D20",
+      "stl": "cad/exports/stl/avocado_leaf_stem.stl",
+      "dims_mm": [
+        28.3,
+        25.37,
+        5.4
+      ],
+      "volume_cm3": 1.67,
+      "est_weight_g": 0.9,
+      "assembly_pos": [
+        0.0,
+        52.5,
+        -10.5
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        28.0,
+        18.0
+      ]
+    },
+    {
+      "id": "avocado_leg_left",
+      "label": "Avocado Articulated Left Leg",
+      "group": "avocado",
+      "filament": "Dark Espresso Brown PLA Matte",
+      "color": "#5C3A21",
+      "stl": "cad/exports/stl/avocado_leg_left.stl",
+      "dims_mm": [
+        15.32,
+        28.23,
+        27.2
+      ],
+      "volume_cm3": 3.62,
+      "est_weight_g": 1.9,
+      "assembly_pos": [
+        -16.5,
+        -63.5,
+        -7.8
+      ],
+      "assembly_rot_deg": [
+        -90.0,
+        180.0,
+        0.0
+      ],
+      "explode_offset": [
+        -10.0,
+        -24.0,
+        14.0
+      ]
+    },
+    {
+      "id": "avocado_leg_right",
+      "label": "Avocado Articulated Right Leg",
+      "group": "avocado",
+      "filament": "Dark Espresso Brown PLA Matte",
+      "color": "#5C3A21",
+      "stl": "cad/exports/stl/avocado_leg_right.stl",
+      "dims_mm": [
+        15.32,
+        28.23,
+        27.2
+      ],
+      "volume_cm3": 3.62,
+      "est_weight_g": 1.9,
+      "assembly_pos": [
+        16.5,
+        -63.5,
+        -7.8
+      ],
+      "assembly_rot_deg": [
+        -90.0,
+        180.0,
+        0.0
+      ],
+      "explode_offset": [
+        10.0,
+        -24.0,
+        14.0
+      ]
     }
   ],
   "plates": [
@@ -703,6 +823,17 @@
         "acc_party_hat"
       ],
       "est_weight_g": 81.3
+    },
+    {
+      "file": "cad/exports/plates/plate7_avocado_standing_buddy.3mf",
+      "name": "plate7_avocado_standing_buddy.3mf",
+      "parts": [
+        "avocado_shell",
+        "avocado_leaf_stem",
+        "avocado_leg_left",
+        "avocado_leg_right"
+      ],
+      "est_weight_g": 35.5
     }
   ]
 }

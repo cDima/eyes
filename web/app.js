@@ -97,8 +97,11 @@ document.getElementById("btnDebug").onclick = () => sim.toggleMenu("debug");
 // 2. Mount Three.js 3D STL CAD & Outfit Viewer (Phase 2)
 // ---------------------------------------------------------------------------
 let viewer = null;
-let activePresetKey = "grinchy_hat";
+let activePresetKey = "avocado";
 const viewerStatusEl = document.getElementById("viewerStatus");
+
+// Default simulator to Avocado Pit so the 3D Standing Avocado opens with matching blinking pit eyes!
+sim.setCharacter(3);
 
 try {
   // Pass live #eyeCanvas so the animated 466x466 AMOLED eyes render directly onto the 3D model!
@@ -116,9 +119,18 @@ function renderViewerPresets() {
     b.textContent = cfg.label;
     b.onclick = () => {
       activePresetKey = key;
-      if (viewer) viewer.setPreset(key);
+      if (viewer) {
+        viewer.setPreset(key);
+        if (cfg.defaultBase) {
+          viewer.setBaseMode(cfg.defaultBase);
+          document.querySelectorAll("[data-base-mode]").forEach((bm) =>
+            bm.classList.toggle("active", bm.dataset.baseMode === cfg.defaultBase)
+          );
+        }
+      }
       renderViewerPresets();
-      if (key.startsWith("grinchy")) sim.setCharacter(0);
+      if (key === "avocado") sim.setCharacter(3);
+      else if (key.startsWith("grinchy")) sim.setCharacter(0);
       else if (key === "pup") sim.setCharacter(1);
       else sim.setCharacter(2);
     };
@@ -141,6 +153,18 @@ document.getElementById("btnRockTap").addEventListener("click", () => {
     viewer.setBaseMode("rocker");
     document.querySelectorAll("[data-base-mode]").forEach((b) => b.classList.toggle("active", b.dataset.baseMode === "rocker"));
     viewer.impulseRock();
+  }
+});
+
+document.getElementById("btnKickLegs").addEventListener("click", () => {
+  if (viewer) {
+    activePresetKey = "avocado";
+    viewer.setPreset("avocado");
+    viewer.setBaseMode("none");
+    document.querySelectorAll("[data-base-mode]").forEach((b) => b.classList.toggle("active", b.dataset.baseMode === "none"));
+    renderViewerPresets();
+    sim.setCharacter(3);
+    viewer.impulseLegKick();
   }
 });
 

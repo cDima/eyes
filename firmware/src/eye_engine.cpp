@@ -412,6 +412,94 @@ static void drawOrbitEyes(Arduino_GFX *g, const EyeEngineState &st, const EyeCol
     if (st.activeEmotion == EMO_SLEEPY) drawSleepyZzz(g, st.animPhase, col.dim565);
 }
 
+static void drawAvocadoEyes(Arduino_GFX *g, const EyeEngineState &st, const EyeColorDef &col) {
+    // Glossy chestnut-brown avocado pit rim hugging the 466x466 round AMOLED!
+    const uint16_t pitRim  = rgb565(98, 56, 26);
+    const uint16_t pitFill = rgb565(64, 34, 15);
+    const uint16_t pitHi   = rgb565(138, 86, 46);
+    const uint16_t blush   = rgb565(255, 118, 148);
+
+    g->fillCircle(kCenterX, kCenterY, 224, pitRim);
+    g->fillCircle(kCenterX, kCenterY, 212, pitFill);
+    // Glossy curved highlight sheen on upper-left of pit
+    g->fillEllipse(kCenterX - 96, kCenterY - 110, 38, 18, pitHi);
+
+    const float gb = fabsf(sinf(st.animPhase * 4.4f)) * -12.0f * st.groovePulse;
+    const float bounce = (st.activeEmotion == EMO_HAPPY)
+                             ? fabsf(sinf(st.animPhase * 2.5f)) * -12.0f
+                             : (sinf(st.animPhase) * 3.5f + gb);
+    const int16_t baseY = kCenterY - 6 + static_cast<int16_t>(bounce);
+    const int16_t eyeSep = 78;
+    const int16_t eyeR   = (st.activeEmotion == EMO_SURPRISED) ? 52 : 46;
+
+    if (st.activeEmotion == EMO_DIZZY) {
+        drawDizzySpiral(g, kCenterX - eyeSep, baseY, 48,  st.dizzyAngle, col.primary565, col.highlight565);
+        drawDizzySpiral(g, kCenterX + eyeSep, baseY, 48, -st.dizzyAngle, col.primary565, col.highlight565);
+        return;
+    }
+
+    const int16_t pdx = static_cast<int16_t>(st.gazeX * 18.0f);
+    const int16_t pdy = static_cast<int16_t>(st.gazeY * 14.0f);
+
+    // Rosy kawaii avocado blush cheeks!
+    int16_t blushR = (st.activeEmotion == EMO_HAPPY) ? 26 : 20;
+    g->fillEllipse(kCenterX - 122, baseY + 58, blushR, 13, blush);
+    g->fillEllipse(kCenterX + 122, baseY + 58, blushR, 13, blush);
+
+    for (int side = -1; side <= 1; side += 2) {
+        const int16_t cx = kCenterX + side * eyeSep;
+        const int16_t cy = baseY;
+
+        if (st.activeEmotion == EMO_PEEK && side == -1) {
+            g->fillRoundRect(cx - 38, cy + 4, 76, 8, 4, RGB565_BLACK);
+            continue;
+        }
+        if (st.activeEmotion == EMO_HAPPY) {
+            g->fillCircle(cx, cy + 8, eyeR - 4, RGB565_BLACK);
+            g->fillCircle(cx, cy + 20, eyeR - 4, pitFill);
+            g->fillRect(cx - eyeR, cy + 16, eyeR * 2, eyeR, pitFill);
+            continue;
+        }
+
+        // Big glossy kawaii dark eye with bright starry catchlights
+        g->fillCircle(cx + pdx / 2, cy + pdy / 2, eyeR, RGB565_BLACK);
+        g->fillCircle(cx + pdx - 14, cy + pdy - 14, 13, col.primary565);
+        g->fillCircle(cx + pdx + 12, cy + pdy + 12,  6, col.highlight565);
+
+        int16_t blinkH = static_cast<int16_t>(st.blinkAmount * (eyeR * 2 + 8));
+        if (blinkH > 0) {
+            g->fillRect(cx - eyeR - 8, cy - eyeR - 8, eyeR * 2 + 16, blinkH, pitFill);
+        }
+        if (st.activeEmotion == EMO_SLEEPY) {
+            g->fillRect(cx - eyeR - 8, cy - eyeR - 8, eyeR * 2 + 16, eyeR + 12, pitFill);
+        } else if (st.activeEmotion == EMO_PEEK) {
+            g->fillRect(cx - eyeR - 8, cy - eyeR - 8, eyeR * 2 + 16, 40, pitFill);
+        } else if (st.activeEmotion == EMO_ANGRY) {
+            g->fillTriangle(cx - side * (eyeR + 8), cy - eyeR - 6,
+                            cx + side * (eyeR + 8), cy - eyeR - 6,
+                            cx - side * (eyeR + 8), cy - 2, pitFill);
+        } else if (st.activeEmotion == EMO_SMUG) {
+            g->fillRect(cx - eyeR - 8, cy - eyeR - 8, eyeR * 2 + 16, 36, pitFill);
+        }
+    }
+
+    // Cute tiny kawaii mouth between blush cheeks
+    int16_t my = baseY + 62;
+    if (st.activeEmotion == EMO_SURPRISED) {
+        g->fillCircle(kCenterX, my + 4, 12, RGB565_BLACK);
+    } else if (st.activeEmotion == EMO_ANGRY) {
+        g->drawLine(kCenterX - 18, my + 10, kCenterX + 18, my + 10, RGB565_BLACK);
+        g->drawLine(kCenterX - 18, my + 11, kCenterX + 18, my + 11, RGB565_BLACK);
+    } else {
+        // Sweet curved U-smile
+        g->fillCircle(kCenterX, my, 18, RGB565_BLACK);
+        g->fillCircle(kCenterX, my - 6, 17, pitFill);
+        g->fillRect(kCenterX - 22, my - 22, 44, 22, pitFill);
+    }
+
+    if (st.activeEmotion == EMO_SLEEPY) drawSleepyZzz(g, st.animPhase, col.highlight565);
+}
+
 void eyeEngineRender(Arduino_GFX *canvas, const EyeEngineState &st, const AppSettings &cfg,
                      const HardwareState &hw, bool buddyNearby) {
     canvas->fillScreen(RGB565_BLACK);
@@ -420,6 +508,7 @@ void eyeEngineRender(Arduino_GFX *canvas, const EyeEngineState &st, const AppSet
     switch (cfg.character) {
         case CHAR_GRINCHY: drawGrinchyEyes(canvas, st, col); break;
         case CHAR_PUP:     drawPupEyes(canvas, st, col);     break;
+        case CHAR_AVOCADO: drawAvocadoEyes(canvas, st, col); break;
         case CHAR_ORBIT:
         default:           drawOrbitEyes(canvas, st, col);   break;
     }

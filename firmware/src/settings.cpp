@@ -18,6 +18,7 @@ const char *kCharacterNames[CHAR_COUNT] = {
     "Grinchy",
     "Scruffy Pup",
     "Orbit Bot",
+    "Avocado Pit",
 };
 
 const char *kEmotionNames[EMO_COUNT] = {
@@ -106,6 +107,7 @@ EyeColorId defaultColorForCharacter(CharacterId c) {
         case CHAR_GRINCHY: return COLOR_YELLOW_GREEN;
         case CHAR_PUP:     return COLOR_WARM_AMBER;
         case CHAR_ORBIT:   return COLOR_ICE_CYAN;
+        case CHAR_AVOCADO: return COLOR_PURE_WHITE;
         default:           return COLOR_YELLOW_GREEN;
     }
 }

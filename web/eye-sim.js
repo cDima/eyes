@@ -16,6 +16,7 @@ export const CHARACTERS = [
   { id: 0, key: "grinchy", name: "Grinchy",     defaultColor: 0 },
   { id: 1, key: "pup",     name: "Scruffy Pup", defaultColor: 1 },
   { id: 2, key: "orbit",   name: "Orbit Bot",   defaultColor: 2 },
+  { id: 3, key: "avocado", name: "Avocado Pit", defaultColor: 5 },
 ];
 
 export const EMOTIONS = [
@@ -455,6 +456,7 @@ export class EyeSimulator {
       const col = EYE_COLORS[this.colorId];
       if (this.character === 0) this._drawGrinchy(ctx, col);
       else if (this.character === 1) this._drawPup(ctx, col);
+      else if (this.character === 3) this._drawAvocado(ctx, col);
       else this._drawOrbit(ctx, col);
       this._drawParticles(ctx, col);
       this._drawGrooveBars(ctx, col);
@@ -807,6 +809,114 @@ export class EyeSimulator {
         ctx.fill();
       }
     }
+    if (this.emotion === 5) this._drawZzz(ctx, col);
+  }
+
+  _drawAvocado(ctx, col) {
+    // Glossy chestnut-brown avocado pit hugging the 466x466 round AMOLED!
+    const grad = ctx.createRadialGradient(175, 165, 25, 233, 233, 230);
+    grad.addColorStop(0, "#7c4620");
+    grad.addColorStop(0.55, "#4a2710");
+    grad.addColorStop(1, "#2b1407");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(233, 233, 228, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Glossy pit specular sheen
+    ctx.fillStyle = "rgba(255, 220, 185, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(135, 122, 42, 18, -0.55, 0, Math.PI * 2);
+    ctx.fill();
+
+    const gb = Math.abs(Math.sin(this.phase * 4.4)) * -12 * this.grooveLevel;
+    const bounce = this.emotion === 1 ? -Math.abs(Math.sin(this.phase * 2.5)) * 12 : Math.sin(this.phase) * 3.5 + gb;
+    const baseY = 227 + bounce;
+    const sep = 78;
+    const r = this.emotion === 6 ? 52 : 46;
+
+    if (this.emotion === 4) {
+      this._drawSpiral(ctx, 233 - sep, baseY, 48, this.dizzyAngle, col);
+      this._drawSpiral(ctx, 233 + sep, baseY, 48, -this.dizzyAngle, col);
+      return;
+    }
+
+    // Rosy kawaii avocado blush cheeks!
+    ctx.fillStyle = "rgba(255, 118, 152, 0.78)";
+    const blushRx = this.emotion === 1 ? 26 : 20;
+    ctx.beginPath(); ctx.ellipse(233 - 122, baseY + 58, blushRx, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(233 + 122, baseY + 58, blushRx, 13, 0, 0, Math.PI * 2); ctx.fill();
+
+    const pdx = this.gazeX * 18;
+    const pdy = this.gazeY * 14;
+
+    for (const side of [-1, 1]) {
+      const cx = 233 + side * sep;
+      const cy = baseY;
+
+      if (this.emotion === 7 && side === -1) {
+        ctx.fillStyle = "#120804";
+        ctx.beginPath(); ctx.roundRect(cx - 38, cy + 4, 76, 8, 4); ctx.fill();
+        continue;
+      }
+      if (this.emotion === 1) {
+        ctx.strokeStyle = "#120804";
+        ctx.lineWidth = 11;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(cx, cy + 12, 34, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+        continue;
+      }
+
+      // Glossy kawaii dark pit eyes with bright starry catchlights
+      ctx.fillStyle = "#0b0502";
+      ctx.beginPath(); ctx.arc(cx + pdx * 0.5, cy + pdy * 0.5, r, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = col.primary;
+      ctx.beginPath(); ctx.arc(cx + pdx - 14, cy + pdy - 14, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = col.hi;
+      ctx.beginPath(); ctx.arc(cx + pdx + 12, cy + pdy + 12, 6, 0, Math.PI * 2); ctx.fill();
+
+      const blinkH = this.blink * (r * 2 + 12);
+      if (blinkH > 0) {
+        ctx.fillStyle = "#4a2710";
+        ctx.fillRect(cx - r - 8, cy - r - 8, r * 2 + 16, blinkH);
+      }
+      if (this.emotion === 5) {
+        ctx.fillStyle = "#4a2710";
+        ctx.fillRect(cx - r - 8, cy - r - 8, r * 2 + 16, r + 12);
+      } else if (this.emotion === 7) {
+        ctx.fillStyle = "#4a2710";
+        ctx.fillRect(cx - r - 8, cy - r - 8, r * 2 + 16, 40);
+      } else if (this.emotion === 3) {
+        ctx.fillStyle = "#4a2710";
+        ctx.beginPath();
+        ctx.moveTo(cx - side * (r + 8), cy - r - 6);
+        ctx.lineTo(cx + side * (r + 8), cy - r - 6);
+        ctx.lineTo(cx - side * (r + 8), cy - 2);
+        ctx.closePath();
+        ctx.fill();
+      } else if (this.emotion === 2) {
+        ctx.fillStyle = "#4a2710";
+        ctx.fillRect(cx - r - 8, cy - r - 8, r * 2 + 16, 36);
+      }
+    }
+
+    // Sweet kawaii mouth
+    const my = baseY + 62;
+    ctx.strokeStyle = "#120804";
+    ctx.fillStyle = "#120804";
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+    if (this.emotion === 6) {
+      ctx.beginPath(); ctx.arc(233, my + 4, 11, 0, Math.PI * 2); ctx.fill();
+    } else if (this.emotion === 3) {
+      ctx.beginPath(); ctx.moveTo(214, my + 10); ctx.lineTo(252, my + 10); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(233, my - 2, 16, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    }
+
     if (this.emotion === 5) this._drawZzz(ctx, col);
   }
 

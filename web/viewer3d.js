@@ -11,35 +11,47 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 
 export const CONFIG_PRESETS = {
+  avocado: {
+    label: "Avocado (Standing)",
+    groups: ["core", "avocado"],
+    excludeIds: [],
+    eyeHex: "#FFFFFF",
+    defaultBase: "none",
+  },
   grinchy_hat: {
     label: "Grinchy + Santa Hat",
     groups: ["core", "grinchy", "grinchy_hat"],
     excludeIds: ["grinchy_fur_crown"],
     eyeHex: "#B8F520",
+    defaultBase: "dock",
   },
   grinchy_crown: {
     label: "Grinchy + Fur Crown",
     groups: ["core", "grinchy"],
     excludeIds: [],
     eyeHex: "#B8F520",
+    defaultBase: "dock",
   },
   pup: {
     label: "Scruffy Pup + Antler",
     groups: ["core", "pup"],
     excludeIds: [],
     eyeHex: "#F59E20",
+    defaultBase: "dock",
   },
   cyber: {
     label: "Cyber Telemetry",
     groups: ["core", "cyber"],
     excludeIds: [],
     eyeHex: "#30E2FF",
+    defaultBase: "dock",
   },
   bare_core: {
     label: "Universal Core Only",
     groups: ["core"],
     excludeIds: [],
     eyeHex: "#30E2FF",
+    defaultBase: "dock",
   },
 };
 
@@ -53,8 +65,8 @@ export class CadViewer3D {
     this.meshes = new Map();
     this.partSpecs = new Map();
 
-    this.activePreset = "grinchy_hat";
-    this.baseMode = "dock"; // "dock" | "rocker" | "none"
+    this.activePreset = "avocado";
+    this.baseMode = "none"; // "dock" | "rocker" | "none"
     this.accessories = {
       acc_sunglasses: false,
       acc_headphones: false,
@@ -67,9 +79,12 @@ export class CadViewer3D {
     this.wireframe = false;
     this.colorOverrides = { core: null, shell: null, accent: null };
 
-    // Damped Weeble-Wobble rocking physics
+    // Damped Weeble-Wobble rocking & Avocado articulated leg-kick physics
     this.rockAngle = 0;
     this.rockVel = 0;
+    this.legKickPhase = 0;
+    this.legKickAmp = 0;
+    this.legPivots = {};
     this.lastFrameTs = performance.now();
 
     this._initScene();
@@ -197,8 +212,19 @@ export class CadViewer3D {
                 mesh.name = spec.id;
                 const [rx, ry, rz] = spec.assembly_rot_deg.map(THREE.MathUtils.degToRad);
                 mesh.rotation.set(rx, ry, rz);
-                mesh.position.set(...spec.assembly_pos);
-                this.rootGroup.add(mesh);
+
+                // Mount articulated avocado legs inside hip pivot groups (Y=-39, Z=-7.8) so they swing cleanly!
+                if (spec.id === "avocado_leg_left" || spec.id === "avocado_leg_right") {
+                  const pivot = new THREE.Group();
+                  pivot.position.set(spec.assembly_pos[0], -39.0, -7.8);
+                  mesh.position.set(0, -24.5, 0);
+                  pivot.add(mesh);
+                  this.rootGroup.add(pivot);
+                  this.legPivots[spec.id] = pivot;
+                } else {
+                  mesh.position.set(...spec.assembly_pos);
+                  this.rootGroup.add(mesh);
+                }
                 this.meshes.set(spec.id, mesh);
                 loadedCount++;
                 this.statusEl.textContent = `Loaded ${loadedCount}/${total} watertight STLs`;
@@ -242,6 +268,11 @@ export class CadViewer3D {
 
   impulseRock() {
     this.rockVel = 2.6;
+  }
+
+  impulseLegKick() {
+    this.legKickAmp = 0.52;
+    this.legKickPhase = 0;
   }
 
   setExplode(value01) {
@@ -293,21 +324,30 @@ export class CadViewer3D {
 
       const [ax, ay, az] = spec.assembly_pos;
       const [ex, ey, ez] = spec.explode_offset;
-      mesh.position.set(
-        ax + ex * this.explodeFactor,
-        ay + ey * this.explodeFactor,
-        az + ez * this.explodeFactor
-      );
+      if (this.legPivots[id]) {
+        this.legPivots[id].visible = visible;
+        this.legPivots[id].position.set(
+          ax + ex * this.explodeFactor,
+          -39.0 + ey * this.explodeFactor,
+          -7.8 + ez * this.explodeFactor
+        );
+      } else {
+        mesh.position.set(
+          ax + ex * this.explodeFactor,
+          ay + ey * this.explodeFactor,
+          az + ez * this.explodeFactor
+        );
+      }
 
       let targetHex = spec.color;
       if ((spec.group === "core" || spec.group === "dock" || spec.group === "rocker") && this.colorOverrides.core) {
         targetHex = this.colorOverrides.core;
       } else if (
-        (id === "grinchy_shell" || id === "grinchy_fur_crown" || id === "pup_shell" || id.startsWith("pup_ear") || id === "cyber_telemetry_shell") &&
+        (id === "grinchy_shell" || id === "grinchy_fur_crown" || id === "pup_shell" || id.startsWith("pup_ear") || id === "cyber_telemetry_shell" || id === "avocado_shell") &&
         this.colorOverrides.shell
       ) {
         targetHex = this.colorOverrides.shell;
-      } else if ((id === "grinchy_hat_body" || id === "pup_antler_band" || id === "acc_headphones_band" || id === "acc_party_hat") && this.colorOverrides.accent) {
+      } else if ((id === "grinchy_hat_body" || id === "pup_antler_band" || id === "acc_headphones_band" || id === "acc_party_hat" || id === "avocado_leaf_stem") && this.colorOverrides.accent) {
         targetHex = this.colorOverrides.accent;
       }
 
@@ -332,6 +372,18 @@ export class CadViewer3D {
       this.rockPivot.rotation.z = this.rockAngle;
     } else {
       this.rockPivot.rotation.z = 0;
+    }
+
+    // Articulated Avocado leg kick/dangle swing animation around hip C-clip axis!
+    if (this.legKickAmp > 0.005) {
+      this.legKickPhase += dt * 11.5;
+      this.legKickAmp *= Math.pow(0.28, dt);
+      const swing = Math.sin(this.legKickPhase) * this.legKickAmp;
+      if (this.legPivots.avocado_leg_left)  this.legPivots.avocado_leg_left.rotation.x  =  swing;
+      if (this.legPivots.avocado_leg_right) this.legPivots.avocado_leg_right.rotation.x = -swing;
+    } else {
+      if (this.legPivots.avocado_leg_left)  this.legPivots.avocado_leg_left.rotation.x  = 0;
+      if (this.legPivots.avocado_leg_right) this.legPivots.avocado_leg_right.rotation.x = 0;
     }
 
     if (this.screenTexture) {

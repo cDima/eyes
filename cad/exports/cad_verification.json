@@ -1,7 +1,7 @@
 {
   "passed": true,
-  "stl_count": 21,
-  "plate_count": 6,
+  "stl_count": 25,
+  "plate_count": 7,
   "stls": [
     {
       "file": "acc_halo_diffuser_ring.stl",
@@ -82,6 +82,70 @@
       "z_min_mm": 0.0,
       "volume_cm3": 1.57,
       "size_kb": 67.3
+    },
+    {
+      "file": "avocado_leaf_stem.stl",
+      "errors": [],
+      "triangles": 1062,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        28.3,
+        25.37,
+        5.4
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 1.67,
+      "size_kb": 51.9
+    },
+    {
+      "file": "avocado_leg_left.stl",
+      "errors": [],
+      "triangles": 2844,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        15.32,
+        28.22,
+        27.2
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 3.62,
+      "size_kb": 138.9
+    },
+    {
+      "file": "avocado_leg_right.stl",
+      "errors": [],
+      "triangles": 2844,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        15.32,
+        28.22,
+        27.2
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 3.62,
+      "size_kb": 138.9
+    },
+    {
+      "file": "avocado_shell.stl",
+      "errors": [],
+      "triangles": 5294,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        79.19,
+        97.75,
+        20.8
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 59.07,
+      "size_kb": 258.6
     },
     {
       "file": "charging_dock_base.stl",
@@ -465,7 +529,28 @@
         234.99,
         41.8
       ],
-      "size_kb": 405.2
+      "size_kb": 405.1
+    },
+    {
+      "file": "plate7_avocado_standing_buddy.3mf",
+      "errors": [],
+      "objects": 4,
+      "extents_mm": [
+        145.62,
+        102.12,
+        27.2
+      ],
+      "min_xyz_mm": [
+        62.41,
+        85.75,
+        0.0
+      ],
+      "max_xyz_mm": [
+        208.02,
+        187.87,
+        27.2
+      ],
+      "size_kb": 164.9
     }
   ]
 }

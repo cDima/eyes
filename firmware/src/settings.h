@@ -6,7 +6,8 @@ enum CharacterId : uint8_t {
     CHAR_GRINCHY = 0,
     CHAR_PUP     = 1,
     CHAR_ORBIT   = 2,
-    CHAR_COUNT   = 3
+    CHAR_AVOCADO = 3,  // Phase 3: Standing Articulated Avocado Pit!
+    CHAR_COUNT   = 4
 };
 
 enum EmotionId : uint8_t {

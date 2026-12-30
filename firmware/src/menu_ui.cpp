@@ -89,21 +89,26 @@ bool menuHandleInput(MenuState &m, AppSettings &cfg, EyeEngineState &eye,
     }
 
     if (m.page == MENU_MAIN) {
-        // Row 1: Character presets
-        if (hitRect(tx, ty, 64, 114, 108, 46)) {
+        // Row 1: 4 Character presets (Grinch | Pup | Orbit | Avo)
+        if (hitRect(tx, ty, 54, 114, 84, 46)) {
             cfg.character = CHAR_GRINCHY;
             cfg.colorId = defaultColorForCharacter(CHAR_GRINCHY);
             audioPlay(SFX_SMUG);
             changed = true;
-        } else if (hitRect(tx, ty, 179, 114, 108, 46)) {
+        } else if (hitRect(tx, ty, 144, 114, 84, 46)) {
             cfg.character = CHAR_PUP;
             cfg.colorId = defaultColorForCharacter(CHAR_PUP);
             audioPlay(SFX_BARK);
             changed = true;
-        } else if (hitRect(tx, ty, 294, 114, 108, 46)) {
+        } else if (hitRect(tx, ty, 234, 114, 84, 46)) {
             cfg.character = CHAR_ORBIT;
             cfg.colorId = defaultColorForCharacter(CHAR_ORBIT);
             audioPlay(SFX_CLICK);
+            changed = true;
+        } else if (hitRect(tx, ty, 324, 114, 84, 46)) {
+            cfg.character = CHAR_AVOCADO;
+            cfg.colorId = defaultColorForCharacter(CHAR_AVOCADO);
+            audioPlay(SFX_PET);
             changed = true;
         }
         // Row 2: Emotions | Colors
@@ -245,9 +250,10 @@ void menuRender(Arduino_GFX *g, const MenuState &m, const AppSettings &cfg,
 
     if (m.page == MENU_MAIN) {
         renderHeader(g, "EYES SETTINGS", hw, accent);
-        drawPillBtn(g,  64, 114, 108, 46, "Grinch", cfg.character == CHAR_GRINCHY, accent);
-        drawPillBtn(g, 179, 114, 108, 46, "Pup",    cfg.character == CHAR_PUP,     accent);
-        drawPillBtn(g, 294, 114, 108, 46, "Orbit",  cfg.character == CHAR_ORBIT,   accent);
+        drawPillBtn(g,  54, 114, 84, 46, "Grin",  cfg.character == CHAR_GRINCHY, accent);
+        drawPillBtn(g, 144, 114, 84, 46, "Pup",   cfg.character == CHAR_PUP,     accent);
+        drawPillBtn(g, 234, 114, 84, 46, "Orbt",  cfg.character == CHAR_ORBIT,   accent);
+        drawPillBtn(g, 324, 114, 84, 46, "Avo",   cfg.character == CHAR_AVOCADO, accent);
 
         drawPillBtn(g,  78, 172, 148, 48, "Emotions", cfg.emotionLocked, accent);
         drawPillBtn(g, 240, 172, 148, 48, "Colors",   false, accent);

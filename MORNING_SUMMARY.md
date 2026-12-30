@@ -31,7 +31,8 @@ Already sliced by Bambu Studio (`Bambu Lab P1S 0.4 nozzle`, `0.20 mm`, 4 walls, 
 
 1. **[EYES_1_Core_And_Accessories_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_1_Core_And_Accessories_Black_P1S.gcode.3mf)** — **8 parts on 1 plate** (`2h 57m`, `92.1 g`)
 2. **[EYES_2_Dock_And_All_3_Shells_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_2_Dock_And_All_3_Shells_Black_P1S.gcode.3mf)** — **6 parts on 1 plate** (`4h 50m`, `165.9 g`)
-3. **[EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf)** — **All 7 Phase 2 parts on 1 plate** (Rocker Base + Cap + Sunglasses + Headphones + Mini Top Hat + Party Hat + Halo Ring)
+3. **[EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf)** — **All 7 Phase 2 parts on 1 plate** (`110.6 g`: Rocker Base + Cap + Sunglasses + Headphones + Mini Top Hat + Party Hat + Halo Ring)
+4. **[EYES_4_Avocado_Standing_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_4_Avocado_Standing_Black_P1S.gcode.3mf)** — **Standing Articulated Avocado Buddy on 1 plate** (`1h 16m`, `46.2 g`, **0 supports**: Avocado Pear Shell + Cute Leaf & Stem + Left & Right Articulated Standing Legs!)
 
 Upload all 3 straight to your P1S microSD card over LAN FTPS (then launch from **Bambu Handy → Devices → MicroSD Card → Models**):
 ```bash
@@ -47,6 +48,7 @@ Open directly in Bambu Studio by color:
 - `plate4_pup_tan_and_antler.3mf` (Scruffy Pup + Twig Antler — Tan + Walnut)
 - `plate5_cyber_telemetry_charcoal.3mf` (Cyber Telemetry Gauge — Charcoal)
 - `plate6_phase2_accessories_and_rocker.3mf` (Rocker Base + Sunglasses + Headphones + Mini Top Hat + Party Hat + Halo Diffuser Ring)
+- `plate7_avocado_standing_buddy.3mf` (Standing Avocado Shell + Cute Leaf & Stem + Left/Right Articulated Legs — zero-AMS Green/Brown!)
 
 ---
 
@@ -62,8 +64,8 @@ cd /Users/yuliavostrikova/cdima/eyes
 ```
 
 ### Verified v2.0 Release Checksums (SHA-256)
-- `firmware/release/eyes_merged_0x0.bin` (`1.1 MB`): `722352a743aa54d461cdc845d9762b2631a0a7dfb269df1d04f00825f1300cf0`
-- `firmware/release/firmware.bin` (`1.1 MB`): `1cecbe6184d18dc5c81889c88c4a152f3c2b66d8425f883b69062b0346f4948b`
+- `firmware/release/eyes_merged_0x0.bin` (`1.1 MB`): `fe08c5dd81a7e90e3fb95d11210e77f488b7a1b38e3934489beb8d9065d574d3`
+- `firmware/release/firmware.bin` (`1.1 MB`): `2b3f463230526cde6e0596e71456397ba4596d23232f2e65a51a76b77311a840`
 
 ---
 
