@@ -6,8 +6,10 @@ enum CharacterId : uint8_t {
     CHAR_GRINCHY = 0,
     CHAR_PUP     = 1,
     CHAR_ORBIT   = 2,
-    CHAR_AVOCADO = 3,  // Phase 3: Standing Articulated Avocado Pit!
-    CHAR_COUNT   = 4
+    CHAR_AVOCADO = 3,  // Standing Articulated Avocado Pit!
+    CHAR_NEKO    = 4,  // Phase 4: Kawaii Cat ("Neko Buddy")!
+    CHAR_BLOUB   = 5,  // Phase 4: Organic Morphing Blob (Bloub-inspired)!
+    CHAR_COUNT   = 6
 };
 
 enum EmotionId : uint8_t {
@@ -50,7 +52,8 @@ enum MicSensitivity : uint8_t {
 enum UtilityTab : uint8_t {
     UTIL_CLOCK    = 0,
     UTIL_POMODORO = 1,
-    UTIL_COUNT    = 2
+    UTIL_CARE     = 2,  // Phase 4: Tamagotchi Mini-Care (Feed / Play / Nap)
+    UTIL_COUNT    = 3
 };
 
 struct EyeColorDef {
@@ -74,6 +77,11 @@ struct AppSettings {
     MicSensitivity micSensitivity = MIC_MED;
     UtilityTab     utilityTab     = UTIL_CLOCK;
     bool           espNowEnabled  = false; // Strictly OFF by default (100% offline!)
+
+    // Phase 4 Tamagotchi Mini-Care persisted stats (0..100)
+    uint8_t        petFood        = 85;
+    uint8_t        petJoy         = 90;
+    uint8_t        petEnergy      = 88;
 };
 
 extern const EyeColorDef kEyeColors[COLOR_COUNT];

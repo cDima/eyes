@@ -51,13 +51,16 @@ void utilityInit(UtilityState &u, uint32_t nowMs) {
     u.pomoRemainSec = kFocusSec;
     u.pomoLastTickMs = nowMs;
     u.clockDimmed = false;
+    u.careLastDrainMs = nowMs;
+    u.careHeartUntilMs = 0;
+    u.careFeedback = "";
     u.oracleMode = ORACLE_8BALL;
     u.rolling = false;
     u.hasResult = false;
     u.rollValue = 0;
 }
 
-void utilityUpdate(UtilityState &u, uint32_t nowMs) {
+void utilityUpdate(UtilityState &u, AppSettings &cfg, uint32_t nowMs) {
     if (u.pomoRunning && (nowMs - u.pomoLastTickMs) >= 1000) {
         u.pomoLastTickMs += 1000;
         if (u.pomoRemainSec > 0) {
@@ -68,6 +71,14 @@ void utilityUpdate(UtilityState &u, uint32_t nowMs) {
             u.pomoRemainSec = u.pomoIsBreak ? kBreakSec : kFocusSec;
             audioPlay(SFX_POMO_DONE);
         }
+    }
+
+    // Gentle Tamagotchi care drain every 90 seconds (non-nagging, floors at 20)
+    if ((nowMs - u.careLastDrainMs) >= 90000) {
+        u.careLastDrainMs = nowMs;
+        if (cfg.petFood > 20)   cfg.petFood--;
+        if (cfg.petJoy > 25)    cfg.petJoy--;
+        if (cfg.petEnergy > 25) cfg.petEnergy--;
     }
 
     if (u.rolling && nowMs >= u.rollEndMs) {
@@ -99,14 +110,19 @@ bool utilityHandleInput(UtilityState &u, AppSettings &cfg, HardwareState &hw, Ap
         return false;
     }
 
-    // Tab switcher pills (Clock | Pomodoro)
-    if (hit(tx, ty, 98, 128, 128, 40)) {
+    // 3-Tab switcher pills (Clock | Pomo | Care)
+    if (hit(tx, ty, 66, 128, 106, 40)) {
         cfg.utilityTab = UTIL_CLOCK;
         audioPlay(SFX_CLICK);
         return true;
     }
-    if (hit(tx, ty, 240, 128, 128, 40)) {
+    if (hit(tx, ty, 180, 128, 106, 40)) {
         cfg.utilityTab = UTIL_POMODORO;
+        audioPlay(SFX_CLICK);
+        return true;
+    }
+    if (hit(tx, ty, 294, 128, 106, 40)) {
+        cfg.utilityTab = UTIL_CARE;
         audioPlay(SFX_CLICK);
         return true;
     }
@@ -122,7 +138,7 @@ bool utilityHandleInput(UtilityState &u, AppSettings &cfg, HardwareState &hw, Ap
             u.clockDimmed = !u.clockDimmed;
             audioPlay(SFX_CLICK);
         }
-    } else {
+    } else if (cfg.utilityTab == UTIL_POMODORO) {
         // Pomodoro Start/Pause | Reset | Skip
         if (hit(tx, ty, 78, 316, 114, 46)) {
             u.pomoRunning = !u.pomoRunning;
@@ -137,6 +153,29 @@ bool utilityHandleInput(UtilityState &u, AppSettings &cfg, HardwareState &hw, Ap
             u.pomoRemainSec = u.pomoIsBreak ? kBreakSec : kFocusSec;
             u.pomoLastTickMs = nowMs;
             audioPlay(SFX_CLICK);
+        }
+    } else {
+        // Tamagotchi Care: Feed | Play | Nap
+        if (hit(tx, ty, 74, 316, 98, 46)) {
+            cfg.petFood = min<uint8_t>(100, cfg.petFood + 24);
+            cfg.petJoy  = min<uint8_t>(100, cfg.petJoy + 8);
+            u.careHeartUntilMs = nowMs + 1600;
+            u.careFeedback = "YUM! +FOOD";
+            audioPlay(SFX_PET);
+            return true;
+        } else if (hit(tx, ty, 184, 316, 98, 46)) {
+            cfg.petJoy    = min<uint8_t>(100, cfg.petJoy + 22);
+            cfg.petEnergy = (cfg.petEnergy > 8) ? (cfg.petEnergy - 8) : 0;
+            u.careHeartUntilMs = nowMs + 1600;
+            u.careFeedback = "WOO! +JOY";
+            audioPlay(SFX_BUDDY_HI);
+            return true;
+        } else if (hit(tx, ty, 294, 316, 98, 46)) {
+            cfg.petEnergy = min<uint8_t>(100, cfg.petEnergy + 28);
+            u.careHeartUntilMs = nowMs + 1600;
+            u.careFeedback = "COZY! +ENE";
+            audioPlay(SFX_BOOT);
+            return true;
         }
     }
     return false;
@@ -157,14 +196,16 @@ void utilityRender(Arduino_GFX *g, const UtilityState &u, const AppSettings &cfg
     g->fillScreen(RGB565_BLACK);
     const EyeColorDef &col = kEyeColors[cfg.colorId];
 
-    // Mini character eyes at top reflecting Nightstand vs Focus vs Break!
+    // Mini character eyes at top reflecting Nightstand vs Focus vs Break vs Happy Care!
     bool focusFace = (cfg.utilityTab == UTIL_POMODORO && u.pomoRunning && !u.pomoIsBreak);
-    bool breakFace = (cfg.utilityTab == UTIL_POMODORO && u.pomoIsBreak);
+    bool breakFace = (cfg.utilityTab == UTIL_POMODORO && u.pomoIsBreak) ||
+                     (cfg.utilityTab == UTIL_CARE && millis() < u.careHeartUntilMs);
     eyeEngineDrawMiniEyes(g, kCx, 78, cfg.character, cfg.colorId, focusFace, breakFace, phase);
 
-    // Tab pills
-    drawBtn(g, 98, 128, 128, 40, "Clock", cfg.utilityTab == UTIL_CLOCK, col.primary565);
-    drawBtn(g, 240, 128, 128, 40, "Pomo",  cfg.utilityTab == UTIL_POMODORO, col.primary565);
+    // 3-Tab pills: Clock | Pomo | Care
+    drawBtn(g,  66, 128, 106, 40, "Clock", cfg.utilityTab == UTIL_CLOCK,    col.primary565);
+    drawBtn(g, 180, 128, 106, 40, "Pomo",  cfg.utilityTab == UTIL_POMODORO, col.primary565);
+    drawBtn(g, 294, 128, 106, 40, "Care",  cfg.utilityTab == UTIL_CARE,     col.primary565);
 
     if (cfg.utilityTab == UTIL_CLOCK) {
         g->drawCircle(kCx, kCy, 226, u.clockDimmed ? rgb565(28, 34, 44) : col.dim565);
@@ -187,7 +228,7 @@ void utilityRender(Arduino_GFX *g, const UtilityState &u, const AppSettings &cfg
         drawBtn(g,  82, 316, 88, 44, "+1 Hr", false, col.primary565);
         drawBtn(g, 188, 316, 88, 44, "+1 Mn", false, col.primary565);
         drawBtn(g, 294, 316, 88, 44, u.clockDimmed ? "Wake" : "Dim", u.clockDimmed, col.primary565);
-    } else {
+    } else if (cfg.utilityTab == UTIL_POMODORO) {
         uint32_t total = u.pomoIsBreak ? kBreakSec : kFocusSec;
         float frac = static_cast<float>(u.pomoRemainSec) / static_cast<float>(total);
         uint16_t arcCol = u.pomoIsBreak ? rgb565(72, 220, 120) : col.primary565;
@@ -211,6 +252,38 @@ void utilityRender(Arduino_GFX *g, const UtilityState &u, const AppSettings &cfg
         drawBtn(g,  78, 316, 114, 46, u.pomoRunning ? "Pause" : "Start", u.pomoRunning, arcCol);
         drawBtn(g, 200, 316,  92, 46, "Reset", false, arcCol);
         drawBtn(g, 300, 316,  88, 46, "Skip",  false, arcCol);
+    } else {
+        // Tamagotchi Mini-Care Tab (TamaPoke / Pip-KeyPet inspired!)
+        g->drawCircle(kCx, kCy, 226, col.dim565);
+        const struct { const char *lbl; uint8_t val; uint16_t barCol; } stats[3] = {
+            { "FOOD", cfg.petFood,   rgb565(132, 232,  76) },
+            { "JOY ", cfg.petJoy,    rgb565(255, 130, 175) },
+            { "ENE ", cfg.petEnergy, rgb565( 64, 210, 255) },
+        };
+        for (int i = 0; i < 3; ++i) {
+            int16_t ry = 186 + i * 38;
+            g->setTextSize(2);
+            g->setTextColor(kText);
+            g->setCursor(74, ry + 3);
+            g->print(stats[i].lbl);
+            g->fillRoundRect(138, ry, 200, 22, 9, kCard);
+            int16_t fw = static_cast<int16_t>((stats[i].val * 200) / 100);
+            if (fw > 4) g->fillRoundRect(138, ry, fw, 22, 9, stats[i].barCol);
+            char pct[8];
+            snprintf(pct, sizeof(pct), "%u%%", stats[i].val);
+            g->setTextColor(kMuted);
+            g->setCursor(346, ry + 3);
+            g->print(pct);
+        }
+        if (millis() < u.careHeartUntilMs && u.careFeedback[0] != '\0') {
+            g->setTextSize(2);
+            g->setTextColor(col.highlight565);
+            g->setCursor(kCx - static_cast<int16_t>(strlen(u.careFeedback)) * 6, 294);
+            g->print(u.careFeedback);
+        }
+        drawBtn(g,  74, 316, 98, 46, "Feed", false, rgb565(132, 232, 76));
+        drawBtn(g, 184, 316, 98, 46, "Play", false, rgb565(255, 130, 175));
+        drawBtn(g, 294, 316, 98, 46, "Nap",  false, rgb565( 64, 210, 255));
     }
 
     drawBtn(g, 158, 386, 150, 42, "Eyes", false, col.primary565);

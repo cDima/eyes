@@ -25,6 +25,11 @@ struct UtilityState {
     uint32_t pomoLastTickMs = 0;
     bool     clockDimmed   = false;
 
+    // Phase 4: Tamagotchi Mini-Care tick & transient heart pop
+    uint32_t careLastDrainMs = 0;
+    uint32_t careHeartUntilMs = 0;
+    const char *careFeedback = "";
+
     // Magic 8-Ball / Dice state
     OracleSubMode oracleMode  = ORACLE_8BALL;
     bool          rolling     = false;
@@ -34,7 +39,7 @@ struct UtilityState {
 };
 
 void utilityInit(UtilityState &u, uint32_t nowMs);
-void utilityUpdate(UtilityState &u, uint32_t nowMs);
+void utilityUpdate(UtilityState &u, AppSettings &cfg, uint32_t nowMs);
 
 // Handle touch/IMU inside Utility Mode (returns true if settings changed)
 bool utilityHandleInput(UtilityState &u, AppSettings &cfg, HardwareState &hw, AppScreenMode &mode, uint32_t nowMs);

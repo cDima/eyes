@@ -19,6 +19,8 @@ const char *kCharacterNames[CHAR_COUNT] = {
     "Scruffy Pup",
     "Orbit Bot",
     "Avocado Pit",
+    "Neko Cat",
+    "Bloub",
 };
 
 const char *kEmotionNames[EMO_COUNT] = {
@@ -70,6 +72,9 @@ void settingsLoad(AppSettings &s) {
     s.micSensitivity = (ms < MIC_COUNT) ? static_cast<MicSensitivity>(ms) : MIC_MED;
     s.utilityTab     = (ut < UTIL_COUNT) ? static_cast<UtilityTab>(ut) : UTIL_CLOCK;
     s.espNowEnabled  = s_prefs.getBool("espnow", false);
+    s.petFood        = constrain(s_prefs.getUChar("pfood", 85), 0, 100);
+    s.petJoy         = constrain(s_prefs.getUChar("pjoy",  90), 0, 100);
+    s.petEnergy      = constrain(s_prefs.getUChar("pene",  88), 0, 100);
     s_prefs.end();
 }
 
@@ -89,6 +94,9 @@ void settingsSave(const AppSettings &s) {
     s_prefs.putUChar("micsens", static_cast<uint8_t>(s.micSensitivity));
     s_prefs.putUChar("utiltab", static_cast<uint8_t>(s.utilityTab));
     s_prefs.putBool("espnow", s.espNowEnabled);
+    s_prefs.putUChar("pfood", s.petFood);
+    s_prefs.putUChar("pjoy",  s.petJoy);
+    s_prefs.putUChar("pene",  s.petEnergy);
     s_prefs.end();
 }
 
@@ -108,6 +116,8 @@ EyeColorId defaultColorForCharacter(CharacterId c) {
         case CHAR_PUP:     return COLOR_WARM_AMBER;
         case CHAR_ORBIT:   return COLOR_ICE_CYAN;
         case CHAR_AVOCADO: return COLOR_PURE_WHITE;
+        case CHAR_NEKO:    return COLOR_WARM_AMBER;
+        case CHAR_BLOUB:   return COLOR_PURE_WHITE;
         default:           return COLOR_YELLOW_GREEN;
     }
 }

@@ -37,11 +37,21 @@ struct EyeEngineState {
     uint32_t    lastInteractMs = 0;
     bool        autoSleepDim   = false;
     EyeParticle particles[kMaxParticles];
+
+    // Phase 4: Autonomous Glass Firefly / Bug Chaser (Hex-inspired!)
+    bool        fireflyActive  = false;
+    float       fireflyX       = 233.0f;
+    float       fireflyY       = 120.0f;
+    float       fireflyT       = 0.0f;
+    uint32_t    fireflyUntilMs = 0;
+    uint32_t    nextFireflyMs  = 18000;
 };
 
 void eyeEngineInit(EyeEngineState &st, uint32_t nowMs);
 void eyeEngineTriggerEmotion(EyeEngineState &st, EmotionId emo, uint32_t durationMs, uint32_t nowMs);
 void eyeEngineSpawnBurst(EyeEngineState &st);
+void eyeEngineSpawnFirefly(EyeEngineState &st, uint32_t nowMs);
+bool eyeEngineBoopFirefly(EyeEngineState &st, uint32_t nowMs);
 void eyeEngineUpdate(EyeEngineState &st, const AppSettings &cfg, const HardwareState &hw,
                      float micGroove, uint32_t nowMs, float dtSec);
 void eyeEngineRender(Arduino_GFX *canvas, const EyeEngineState &st, const AppSettings &cfg,

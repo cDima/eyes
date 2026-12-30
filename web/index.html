@@ -19,7 +19,7 @@
     <div class="container topbar-inner">
       <div class="brand">
         <span class="brand-dot"></span>
-        <span>EYES v2</span>
+        <span>EYES v3</span>
         <span class="badge accent">SKU 31261</span>
       </div>
       <nav class="nav-links">
@@ -49,12 +49,12 @@
             <span class="badge">ESP32-S3R8 240MHz</span>
             <span class="badge">QMI8658 Accel+Gyro</span>
             <span class="badge">ES7210 Offline Mic RMS</span>
-            <span class="badge">Clock + Pomodoro</span>
-            <span class="badge">21 Watertight STLs</span>
+            <span class="badge">Clock + Pomodoro + Care</span>
+            <span class="badge">33 Watertight STLs</span>
           </div>
           <div class="cta-row">
-            <a class="btn primary" href="#viewer">Try 3D Outfits &amp; Rocker</a>
-            <a class="btn" href="#flasher">Flash v2.0 Firmware</a>
+            <a class="btn primary" href="#viewer">Explore 3D Avocado v2 &amp; Neko Cat</a>
+            <a class="btn" href="#flasher">Flash v3.0 Firmware</a>
             <a class="btn" href="#printing">Bambu P1S Plates</a>
           </div>
         </div>
@@ -81,9 +81,11 @@
               <div class="swatch-row" id="simColorRow"></div>
             </div>
             <div class="control-group">
-              <label>Phase 2 Interactive Modes &amp; Triggers</label>
+              <label>Interactive Modes &amp; Community Triggers</label>
               <div class="btn-row">
-                <button class="btn sm primary" id="btnShake">Shake + Particles</button>
+                <button class="btn sm primary" id="btnFirefly">Firefly Chase!</button>
+                <button class="btn sm" id="btnCare">Tamagotchi Care</button>
+                <button class="btn sm" id="btnShake">Shake + Particles</button>
                 <button class="btn sm" id="btnKnock">Desk Knock Peek</button>
                 <button class="btn sm" id="btnClap">Mic Clap</button>
                 <button class="btn sm" id="btnGroove">Music Groove</button>
@@ -106,13 +108,14 @@
           <div>
             <h2>Interactive 3D CAD, Outfits &amp; Rocker Viewer</h2>
             <p>
-              Loads all <strong>21 watertight binary STLs</strong> directly from <code>/cad/exports/stl/</code>.
-              Mix shells with snap-on Sunglasses, Headphones, Mini Top Hat, Party Hat, Translucent Halo Diffuser,
-              and test the Weeble-Wobble Rocker Base!
+              Loads all <strong>33 watertight binary STLs</strong> directly from <code>/cad/exports/stl/</code> —
+              including the sculpted <strong>3D Avocado v2</strong> (with separate Butter-Yellow Flesh Insert,
+              3-Link Print-in-Place Articulated Legs &amp; Waving Arms) and <strong>3D Neko Cat</strong>
+              (with Sakura Pink Ear Inlays &amp; Curled Tail Stand)!
             </p>
           </div>
           <div class="btn-row">
-            <button class="btn sm primary" id="btnKickLegs">Kick Avocado Legs!</button>
+            <button class="btn sm primary" id="btnKickLegs">Kick Legs &amp; Wave!</button>
             <button class="btn sm" id="btnRockTap">Tap to Rock Base</button>
             <button class="btn sm" id="btnResetCam">Reset Camera</button>
           </div>
@@ -124,7 +127,7 @@
             <div id="viewer3d"></div>
             <div class="viewer-overlay">
               <span class="badge accent">Live 466×466 AMOLED Eyes Overlaid on 3D Model</span>
-              <span class="badge">25/25 STLs Manifold-Verified</span>
+              <span class="badge">33/33 STLs Manifold-Verified</span>
             </div>
           </div>
 
@@ -175,7 +178,7 @@
             </div>
 
             <div class="control-group">
-              <label>All 25 Generated Watertight STLs</label>
+              <label>All 33 Generated Watertight STLs</label>
               <div class="parts-list" id="partsList">
                 <div class="part-item">Loading manifest...</div>
               </div>

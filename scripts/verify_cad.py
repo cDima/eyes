@@ -27,6 +27,12 @@ PLATES_DIR = EXPORTS_DIR / "plates"
 
 P1S_LIMIT = (256.0, 256.0, 256.0)
 
+# Deliberate Print-in-Place articulated multi-link assemblies (each link verified individually!)
+EXPECTED_PIP_BODIES = {
+    "avocado_leg_left.stl": 3,   # Thigh + Shin + Chunky Foot (interlocked PIP hinges)
+    "avocado_leg_right.stl": 3,  # Thigh + Shin + Chunky Foot (interlocked PIP hinges)
+}
+
 
 def verify_stl(stl_path: Path) -> tuple[bool, dict]:
     info = {"file": stl_path.name, "errors": []}
@@ -42,7 +48,9 @@ def verify_stl(stl_path: Path) -> tuple[bool, dict]:
     extents = [round(float(v), 2) for v in mesh.extents]
     z_min = round(float(mesh.bounds[0][2]), 3)
     vol_cm3 = round(float(mesh.volume) / 1000.0, 2)
-    bodies = len(mesh.split(only_watertight=False))
+    split_bodies = mesh.split(only_watertight=False)
+    bodies = len(split_bodies)
+    expected_bodies = EXPECTED_PIP_BODIES.get(stl_path.name, 1)
 
     info.update(
         {
@@ -50,6 +58,7 @@ def verify_stl(stl_path: Path) -> tuple[bool, dict]:
             "watertight": bool(mesh.is_watertight),
             "winding_consistent": bool(mesh.is_winding_consistent),
             "bodies": int(bodies),
+            "expected_bodies": int(expected_bodies),
             "extents_mm": extents,
             "z_min_mm": z_min,
             "volume_cm3": vol_cm3,
@@ -63,8 +72,16 @@ def verify_stl(stl_path: Path) -> tuple[bool, dict]:
         info["errors"].append("Mesh is NOT watertight/manifold")
     if not mesh.is_winding_consistent:
         info["errors"].append("Inconsistent face winding")
-    if bodies != 1:
-        info["errors"].append(f"Expected 1 connected body, found {bodies}")
+    if bodies != expected_bodies:
+        info["errors"].append(f"Expected {expected_bodies} connected body(ies), found {bodies}")
+    elif expected_bodies > 1:
+        for idx, b in enumerate(split_bodies):
+            if not b.is_watertight:
+                info["errors"].append(f"PIP link #{idx} is NOT watertight")
+            if b.volume <= 0:
+                info["errors"].append(f"PIP link #{idx} has non-positive volume")
+            if abs(float(b.bounds[0][2])) > 0.1:
+                info["errors"].append(f"PIP link #{idx} floats off Z=0 (z_min={b.bounds[0][2]:.3f}mm)")
     if mesh.volume <= 0:
         info["errors"].append(f"Non-positive volume: {mesh.volume}")
     if abs(z_min) > 0.1:

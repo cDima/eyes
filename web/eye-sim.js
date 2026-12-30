@@ -17,6 +17,8 @@ export const CHARACTERS = [
   { id: 1, key: "pup",     name: "Scruffy Pup", defaultColor: 1 },
   { id: 2, key: "orbit",   name: "Orbit Bot",   defaultColor: 2 },
   { id: 3, key: "avocado", name: "Avocado Pit", defaultColor: 5 },
+  { id: 4, key: "neko",    name: "Neko Cat",    defaultColor: 1 },
+  { id: 5, key: "bloub",   name: "Bloub",       defaultColor: 5 },
 ];
 
 export const EMOTIONS = [
@@ -71,6 +73,18 @@ export class EyeSimulator {
     this.musicGroove = false;
     this.grooveLevel = 0;
     this.particles = [];
+
+    // Phase 4: Glass Firefly Chaser & Tamagotchi Mini-Care stats
+    this.fireflyActive = false;
+    this.fireflyX = 233;
+    this.fireflyY = 120;
+    this.fireflyT = 0;
+    this.fireflyUntil = 0;
+    this.petFood = 85;
+    this.petJoy = 90;
+    this.petEnergy = 88;
+    this.careFeedback = "";
+    this.careHeartUntil = 0;
 
     this.gazeX = 0;
     this.gazeY = 0;
@@ -195,6 +209,17 @@ export class EyeSimulator {
     this.onStateChange(this.getState());
   }
 
+  triggerFirefly() {
+    this.screenMode = "eyes";
+    this.emotion = 0;
+    this.emotionLocked = false;
+    this.fireflyActive = true;
+    this.fireflyT = Math.random() * Math.PI * 2;
+    this.fireflyUntil = performance.now() + 9500;
+    this._playTone(920, 1420, 0.09);
+    this.onStateChange(this.getState());
+  }
+
   openUtility(tab = null) {
     if (tab) this.utilityTab = tab;
     this.screenMode = this.screenMode === "utility" && !tab ? "eyes" : "utility";
@@ -265,7 +290,15 @@ export class EyeSimulator {
         this.toggleMenu("menu");
       } else {
         this.lastTapMs = now;
-        this.setEmotion(1, false);
+        if (this.fireflyActive) {
+          this.fireflyActive = false;
+          this.spawnParticles();
+          this.petJoy = Math.min(100, this.petJoy + 6);
+          this.setEmotion(1, false);
+        } else {
+          this.petJoy = Math.min(100, this.petJoy + 2);
+          this.setEmotion(1, false);
+        }
       }
     });
 
@@ -286,7 +319,9 @@ export class EyeSimulator {
       this.screenMode = "eyes";
       this._playTone(720, 520, 0.05);
     } else if (y >= 122 && y <= 172) {
-      this.utilityTab = x < 233 ? "clock" : "pomo";
+      if (x < 176) this.utilityTab = "clock";
+      else if (x < 290) this.utilityTab = "pomo";
+      else this.utilityTab = "care";
       this._playTone(880, 1080, 0.04);
     } else if (this.utilityTab === "clock" && y >= 305 && y <= 365) {
       this.clockDimmed = !this.clockDimmed;
@@ -303,6 +338,21 @@ export class EyeSimulator {
         this.pomoRemainSec = this.pomoIsBreak ? 300 : 1500;
       }
       this._playTone(880, 1120, 0.05);
+    } else if (this.utilityTab === "care" && y >= 305 && y <= 365) {
+      if (x < 178) {
+        this.petFood = Math.min(100, this.petFood + 24);
+        this.petJoy = Math.min(100, this.petJoy + 8);
+        this.careFeedback = "YUM! +FOOD";
+      } else if (x < 288) {
+        this.petJoy = Math.min(100, this.petJoy + 22);
+        this.petEnergy = Math.max(0, this.petEnergy - 8);
+        this.careFeedback = "WOO! +JOY";
+      } else {
+        this.petEnergy = Math.min(100, this.petEnergy + 28);
+        this.careFeedback = "COZY! +ENE";
+      }
+      this.careHeartUntil = performance.now() + 1600;
+      this._playTone(580, 1080, 0.12);
     }
     this.onStateChange(this.getState());
   }
@@ -398,7 +448,19 @@ export class EyeSimulator {
       this.onStateChange(this.getState());
     }
 
-    if (!this.pointerDown && ts >= this.nextSaccade) {
+    if (this.fireflyActive) {
+      this.fireflyT += dt * 1.85;
+      this.fireflyX = 233 + Math.sin(this.fireflyT * 1.3) * 142 + Math.cos(this.fireflyT * 2.9) * 28;
+      this.fireflyY = 233 + Math.sin(this.fireflyT * 2.1) * 112 - 14;
+      if (ts >= this.fireflyUntil || this.emotion === 5 || this.emotion === 4) {
+        this.fireflyActive = false;
+      } else if (!this.pointerDown) {
+        this.targetGazeX = Math.max(-1, Math.min(1, (this.fireflyX - 233) / 135));
+        this.targetGazeY = Math.max(-1, Math.min(1, (this.fireflyY - 233) / 135));
+      }
+    }
+
+    if (!this.pointerDown && !this.fireflyActive && ts >= this.nextSaccade) {
       this.nextSaccade = ts + 1400 + Math.random() * 2400;
       if (this.emotion === 7) {
         this.targetGazeX = this.targetGazeX >= 0 ? -0.75 : 0.75;
@@ -457,7 +519,10 @@ export class EyeSimulator {
       if (this.character === 0) this._drawGrinchy(ctx, col);
       else if (this.character === 1) this._drawPup(ctx, col);
       else if (this.character === 3) this._drawAvocado(ctx, col);
+      else if (this.character === 4) this._drawNeko(ctx, col);
+      else if (this.character === 5) this._drawBloub(ctx, col);
       else this._drawOrbit(ctx, col);
+      this._drawFirefly(ctx);
       this._drawParticles(ctx, col);
       this._drawGrooveBars(ctx, col);
     }
@@ -920,6 +985,174 @@ export class EyeSimulator {
     if (this.emotion === 5) this._drawZzz(ctx, col);
   }
 
+  _drawNeko(ctx, col) {
+    const gb = Math.abs(Math.sin(this.phase * 4.5)) * -12 * this.grooveLevel;
+    const baseY = 221 + Math.sin(this.phase * 1.1) * 3.5 + gb;
+    const sep = 86;
+    const rx = 60 + this.grooveLevel * 5;
+    const ry = this.emotion === 6 ? 62 : 52;
+
+    if (this.emotion === 4) {
+      this._drawSpiral(ctx, 233 - sep, baseY, 52, this.dizzyAngle, col);
+      this._drawSpiral(ctx, 233 + sep, baseY, 52, -this.dizzyAngle, col);
+      return;
+    }
+
+    const pdx = this.gazeX * 22;
+    const pdy = this.gazeY * 14;
+
+    for (const side of [-1, 1]) {
+      const cx = 233 + side * sep;
+      const cy = baseY;
+      if (this.emotion === 7 && side === -1) {
+        ctx.fillStyle = col.dim;
+        ctx.beginPath(); ctx.roundRect(cx - 46, cy + 4, 92, 8, 4); ctx.fill();
+        continue;
+      }
+      if (this.emotion === 1) {
+        ctx.strokeStyle = col.primary;
+        ctx.lineWidth = 12;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(cx, cy + 16, 42, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+        continue;
+      }
+
+      ctx.shadowColor = col.primary;
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = col.primary;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Dynamic feline pupil: wide & playful when chasing firefly/surprised, narrow vertical slit when smug/angry!
+      let pRx = this.fireflyActive ? 28 : 16;
+      let pRy = this.fireflyActive ? 34 : 38;
+      if (this.emotion === 6) { pRx = 32; pRy = 38; }
+      else if (this.emotion === 2 || this.emotion === 3) { pRx = 9; pRy = 40; }
+
+      ctx.fillStyle = "#000";
+      ctx.beginPath(); ctx.ellipse(cx + pdx, cy + pdy, pRx, pRy, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(cx + pdx - 10, cy + pdy - 14, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = col.hi;
+      ctx.beginPath(); ctx.arc(cx + pdx + 9, cy + pdy + 12, 4, 0, Math.PI * 2); ctx.fill();
+
+      const blinkH = this.blink * (ry * 2 + 12);
+      if (blinkH > 0) { ctx.fillStyle = "#000"; ctx.fillRect(cx - rx - 6, cy - ry - 6, rx * 2 + 12, blinkH); }
+      if (this.emotion === 5) { ctx.fillStyle = "#000"; ctx.fillRect(cx - rx - 6, cy - ry - 6, rx * 2 + 12, ry + 16); }
+      else if (this.emotion === 2 || this.emotion === 7) { ctx.fillStyle = "#000"; ctx.fillRect(cx - rx - 6, cy - ry - 6, rx * 2 + 12, 36); }
+      else if (this.emotion === 3) {
+        ctx.fillStyle = "#000";
+        ctx.beginPath();
+        ctx.moveTo(cx - side * (rx + 6), cy - ry - 4);
+        ctx.lineTo(cx + side * (rx + 6), cy - ry - 4);
+        ctx.lineTo(cx - side * (rx + 6), cy + 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // Sakura pink triangle nose + ":3" cat mouth + glowing whisker ticks
+    const ny = baseY + 66;
+    ctx.strokeStyle = col.dim;
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(233 - 14, ny + 12, 14, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(233 + 14, ny + 12, 14, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    ctx.fillStyle = "#ff82aa";
+    ctx.beginPath();
+    ctx.moveTo(233 - 11, ny - 4); ctx.lineTo(233 + 11, ny - 4); ctx.lineTo(233, ny + 9); ctx.closePath(); ctx.fill();
+
+    for (const side of [-1, 1]) {
+      const wx = 233 + side * 124;
+      ctx.beginPath(); ctx.moveTo(wx, ny - 4); ctx.lineTo(wx + side * 36, ny - 12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(wx, ny + 8); ctx.lineTo(wx + side * 38, ny + 10); ctx.stroke();
+    }
+    if (this.emotion === 5) this._drawZzz(ctx, col);
+  }
+
+  _drawBloub(ctx, col) {
+    const gb = Math.sin(this.phase * 4.6) * this.grooveLevel * 14;
+    const squash = Math.sin(this.phase * 1.4) * 8 + gb;
+    const bodyRx = 148 + squash;
+    const bodyRy = 136 - squash * 0.7;
+    const bx = 233 + this.gazeX * 14;
+    const by = 239 + this.gazeY * 10;
+
+    // Orbit ring & satellite dot (Bloub signature!)
+    ctx.strokeStyle = col.dim;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(233, 233, 196, 0, Math.PI * 2); ctx.stroke();
+    const orbA = this.phase * 0.9;
+    ctx.fillStyle = col.hi;
+    ctx.beginPath(); ctx.arc(233 + Math.cos(orbA) * 196, 233 + Math.sin(orbA) * 172, 8, 0, Math.PI * 2); ctx.fill();
+
+    // Luminous morphing organic blob body
+    ctx.shadowColor = col.primary;
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = col.primary;
+    ctx.beginPath(); ctx.ellipse(bx, by + 12, bodyRx, bodyRy - 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(bx, by - 22, bodyRx - 18, bodyRy - 18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = col.hi;
+    ctx.beginPath(); ctx.ellipse(bx - 48, by - 78, 36, 15, -0.45, 0, Math.PI * 2); ctx.fill();
+
+    const fx = bx + this.gazeX * 34;
+    const fy = by - 12 + this.gazeY * 22;
+    const sep = 54;
+    if (this.emotion === 4) {
+      this._drawSpiral(ctx, fx - sep, fy, 36, this.dizzyAngle, { primary: "#000", hi: col.dim });
+      this._drawSpiral(ctx, fx + sep, fy, 36, -this.dizzyAngle, { primary: "#000", hi: col.dim });
+      return;
+    }
+
+    const eyeH = this.emotion === 6 ? 58 : (this.emotion === 5 ? 12 : 46);
+    const effH = Math.max(6, eyeH * (1 - this.blink));
+    for (const side of [-1, 1]) {
+      const ex = fx + side * sep;
+      const ey = fy;
+      if (this.emotion === 7 && side === -1) {
+        ctx.fillStyle = "#000";
+        ctx.beginPath(); ctx.roundRect(ex - 18, ey - 3, 36, 6, 3); ctx.fill();
+        continue;
+      }
+      if (this.emotion === 1) {
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(ex, ey + 8, 20, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        continue;
+      }
+      ctx.fillStyle = "#000";
+      ctx.beginPath(); ctx.roundRect(ex - 15, ey - effH / 2, 30, effH, Math.min(15, effH / 2)); ctx.fill();
+      if (effH > 20) {
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(ex - 5, ey - effH / 4, 5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (this.emotion === 5) this._drawZzz(ctx, col);
+  }
+
+  _drawFirefly(ctx) {
+    if (!this.fireflyActive) return;
+    const fx = this.fireflyX;
+    const fy = this.fireflyY;
+    const wingY = Math.sin(this.phase * 16) * 5;
+    ctx.save();
+    ctx.shadowColor = "#e8ff6e";
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.beginPath(); ctx.ellipse(fx - 7, fy - 5 + wingY, 7, 3.5, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(fx + 7, fy - 5 - wingY, 7, 3.5, 0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ebff70";
+    ctx.beginPath(); ctx.arc(fx, fy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(fx, fy, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   _drawMiniEyes(ctx, cx, cy, col, focusDetermined, happyBreak) {
     for (const side of [-1, 1]) {
       const ex = cx + side * 30;
@@ -954,7 +1187,8 @@ export class EyeSimulator {
   _drawUtility(ctx) {
     const col = EYE_COLORS[this.colorId];
     const focusFace = this.utilityTab === "pomo" && this.pomoRunning && !this.pomoIsBreak;
-    const breakFace = this.utilityTab === "pomo" && this.pomoIsBreak;
+    const breakFace = (this.utilityTab === "pomo" && this.pomoIsBreak) ||
+                      (this.utilityTab === "care" && performance.now() < this.careHeartUntil);
     this._drawMiniEyes(ctx, 233, 76, col, focusFace, breakFace);
 
     const drawBtn = (x, y, w, h, label, active, accent = col.primary) => {
@@ -968,8 +1202,9 @@ export class EyeSimulator {
       ctx.fillText(label, x + w / 2, y + h / 2 + 6);
     };
 
-    drawBtn(98, 126, 128, 40, "Clock", this.utilityTab === "clock");
-    drawBtn(240, 126, 128, 40, "Pomodoro", this.utilityTab === "pomo");
+    drawBtn(66, 126, 106, 40, "Clock", this.utilityTab === "clock");
+    drawBtn(180, 126, 106, 40, "Pomo", this.utilityTab === "pomo");
+    drawBtn(294, 126, 106, 40, "Care", this.utilityTab === "care");
 
     if (this.utilityTab === "clock") {
       ctx.strokeStyle = this.clockDimmed ? "#1e2533" : col.dim;
@@ -992,7 +1227,7 @@ export class EyeSimulator {
       ctx.fillText(`:${ss}  PCF85063 RTC NIGHTSTAND`, 233, 290);
 
       drawBtn(143, 314, 180, 44, this.clockDimmed ? "Brighten" : "Night Dim", this.clockDimmed);
-    } else {
+    } else if (this.utilityTab === "pomo") {
       const total = this.pomoIsBreak ? 300 : 1500;
       const frac = this.pomoRemainSec / total;
       const arcCol = this.pomoIsBreak ? "#3ddc84" : col.primary;
@@ -1017,6 +1252,37 @@ export class EyeSimulator {
       drawBtn(78, 314, 114, 46, this.pomoRunning ? "Pause" : "Start", this.pomoRunning, arcCol);
       drawBtn(200, 314, 92, 46, "Reset", false, arcCol);
       drawBtn(300, 314, 88, 46, "Skip", false, arcCol);
+    } else {
+      ctx.strokeStyle = col.dim;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(233, 233, 224, 0, Math.PI * 2); ctx.stroke();
+      const stats = [
+        { lbl: "FOOD", val: this.petFood, col: "#84e84c" },
+        { lbl: "JOY",  val: this.petJoy,  col: "#ff82af" },
+        { lbl: "ENE",  val: this.petEnergy, col: "#40d2ff" },
+      ];
+      stats.forEach((st, i) => {
+        const ry = 188 + i * 38;
+        ctx.fillStyle = "#eef4ff";
+        ctx.font = "700 15px monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(st.lbl, 74, ry + 16);
+        ctx.fillStyle = "#181f2c";
+        ctx.beginPath(); ctx.roundRect(136, ry, 204, 22, 9); ctx.fill();
+        ctx.fillStyle = st.col;
+        ctx.beginPath(); ctx.roundRect(136, ry, Math.max(8, (st.val / 100) * 204), 22, 9); ctx.fill();
+        ctx.fillStyle = "#93a1be";
+        ctx.fillText(`${st.val}%`, 348, ry + 16);
+      });
+      if (performance.now() < this.careHeartUntil && this.careFeedback) {
+        ctx.fillStyle = col.hi;
+        ctx.font = "700 16px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(this.careFeedback, 233, 304);
+      }
+      drawBtn(74, 314, 98, 46, "Feed", false, "#84e84c");
+      drawBtn(184, 314, 98, 46, "Play", false, "#ff82af");
+      drawBtn(294, 314, 98, 46, "Nap",  false, "#40d2ff");
     }
     drawBtn(158, 384, 150, 42, "Eyes", false);
   }

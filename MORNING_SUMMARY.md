@@ -1,58 +1,60 @@
-# Good Morning! EYES v2.0 (Phase 2 Polish) Is Built, Verified & Ready
+# EYES v3.0 — True 3D Avocado v2, Kawaii Neko Cat & Community-Best Firmware Ready!
 
-Both Phase 1 and Phase 2 are complete, verified end-to-end, compiled, sliced for your **Bambu Lab P1S**, and pushed to **`https://github.com/cDima/eyes`** (live web hub at **`https://cdima.github.io/eyes/`**).
+All phases (Core + Grinchy + Pup + Cyber + Outfits/Rocker + **True 3D Articulated Avocado v2** + **True 3D Kawaii Neko Cat** + **v3.0 Community Firmware**) are built, visually QA-rendered from 4 angles, manifold-verified, compiled with zero errors, sliced for your **Bambu Lab P1S**, and live at **`https://cdima.github.io/eyes/`**.
 
 ---
 
-## What's New in Phase 2
+## What's New in v3.0 (Phase 4 — Community-Inspired True 3D Upgrade)
 
-1. **Firmware v2.0 (`/firmware/`, 100% Offline-First, 0 Errors, 0 Warnings):**
-   - **QMI8658 Accel + Gyro Physics:** Smooth gravity pupil tracking, **Shake-to-Snowglobe / Dizzy Mode** (snowflakes for Grinchy, golden sparkles for Pup, cyan matrix dots for Orbit + chime), and **"Don't Wake Me" Desk-Knock Wake** (small bump cracks one eye open suspiciously; big bump triggers a grumpy/startled wake).
-   - **Magic 8-Ball & Dice Mode:** Launch from Settings Menu (`8-Ball`) → shake or tap to roll **Grinchy 8-Ball** (sarcastic yes/no answers), **D6**, or **D20**.
-   - **ES7210 Dual-Mic Offline Audio Reactivity:** Local RMS capture on Core 0 (zero cloud/Wi-Fi) — sharp claps trigger a startled blink; sustained music/voice makes the pupils groove & bounce softly with EQ pulse bars. Includes **Mic Enable + Low/Med/High Sensitivity** in the Touch Menu.
-   - **Quick-Flip Utility Mode (Swipe Up or Triple-Tap):** Switch instantly between a dimmable **PCF85063 RTC Nightstand Clock** (`+1 Hr` / `+1 Mn` / `Dim` touch controls) and a **25/5 Pomodoro Focus Timer** with a circular progress arc and reactive mini character eyes (narrowed Focus brow vs. smiling Break squint).
-   - **ESP-NOW Desk Buddy Stub:** Toggleable in `Settings → Mic/Sync` (**OFF by default** for zero radio power draw). When enabled, two `eyes` bots on the same desk detect each other and trigger synced glances & chirps.
-   - **Full NVS Persistence:** Every new toggle (mic reactivity, sensitivity, clock/pomodoro tab, ESP-NOW buddy mode) survives reboots.
+1. **True 3D Sculpted Avocado v2 (`cad/shells/avocado_shell.py`, Ligurio-Inspired, 7 Zero-AMS Parts, 0 Supports):**
+   - **Plump 3D Half-Avocado Outer Shell (`avocado_shell.stl`, `42.0 mm` deep):** Smooth organic BSpline-lofted 3D pear dome back that completely encloses the Universal Core inside (zero flat pancake slab, zero core sticking out the back!), prints back-pad down at `<=42.5°` max overhang with **zero supports**, includes 4× N52 `10×3 mm` magnet pockets, rear acoustic speaker vents + finger-pop hole, and bottom USB-C pass-through.
+   - **Separate Snap-In Butter-Yellow Flesh Insert (`avocado_flesh_insert.stl`):** Creamy yellow/lime pillow-beveled pear faceplate that snaps cleanly (`+0.5 mm` proud!) inside the dark-green avocado rind rim, framing the round AMOLED screen right where the brown avocado pit belongs—zero AMS purge waste!
+   - **TRUE 3-Segment Print-in-Place Articulated Legs (`avocado_leg_left.stl`, `avocado_leg_right.stl`):** Each leg prints flat on `Z = 0` as **3 strictly separated, interlocked watertight links** (`Thigh ⟷ PIP Knee Hinge ⟷ Shin ⟷ PIP Ankle Hinge ⟷ Chunky Foot`) with `0.45 mm` hinge clearances so they flex, wiggle, and dangle right off the PEI build plate!
+   - **Cute Snap-In Waving Arms (`avocado_arm_left.stl`, `avocado_arm_right.stl`) + Sculpted 3D Leaf & Stem (`avocado_leaf_stem.stl`).**
 
-2. **Phase 2 Snap-On CAD Outfits & Rocker Base (`21/21` Watertight STLs + `6/6` `.3mf` Plates):**
-   - **Magnetic Accessories Pack (`cad/shells/accessories_pack.py`):** Aviator/Pixel **Sunglasses** (bezel-lip hooks), Over-Ear **Headphones Band**, Magnetic **Mini Top Hat**, Magnetic **Party Hat**, and a snap-in **Translucent Halo Diffuser Ring** (`acc_halo_diffuser_ring.stl` — print in translucent white/green PLA!).
-   - **Weeble-Wobble Rocker Base (`cad/shells/rocker_base.py`):** Gently curved weighted rocking base (`rocker_base_body.stl` + `rocker_base_cap.stl`) with an internal ballast chamber sized for US quarters, M12 washers/nuts, or dry sand so tapping the bot rocks it while the QMI8658 IMU reacts!
+2. **True 3D Chubby Kawaii Cat ("Neko Buddy", `cad/shells/cat_shell.py`, 5 Zero-AMS Parts, 0 Supports):**
+   - Plump 3D rounded chubby cat dome (`cat_shell.stl`, `41.0 mm` deep) with sculpted 3D triangular ears, embossed cheek whiskers, paw-print rear speaker vents, snap-in front bezel (`cat_face_ring.stl`), **twin Sakura Pink inner-ear inlays** (`cat_ear_inlay_left/right.stl`), and an adorable **Curled S-Curve Cat Tail Rear Kickstand** (`cat_tail_stand.stl`).
 
-3. **Interactive Web Hub v2 (`/web/`):**
-   - **Three.js 3D Outfit & Rocker Viewer:** Loads all `21` binary STLs, lets you toggle Sunglasses, Headphones, Mini Top Hat, Party Hat, Translucent Halo Diffuser, switch between **Charging Dock** and **Weeble-Wobble Rocker Base**, and click **Tap to Rock Base!** to watch the damped wobble physics.
-   - **466×466 Live Eye Simulator:** Test Shake+Particles, Desk-Knock Peek, Mic Clap, Music Groove, Magic 8-Ball/D6/D20, and Nightstand Clock / Pomodoro Flip Mode right in your browser.
+3. **Firmware v3.0 (`/firmware/`, 100% Offline-First, Inspired by Top GitHub Waveshare 1.75" Projects):**
+   - **Autonomous Glass Firefly Chaser** (inspired by `thehexpet/hex`): A glowing golden-lime firefly lands on the AMOLED glass and flutters around—the character's eyes lock onto it and track it! Tap to boop it into happy sparkles.
+   - **2 New Characters (`6` total):** **Neko Cat** (dynamic vertical feline slit-to-wide pupils, pink nose, `:3` smile & whiskers) and **Bloub** (inspired by `atq-ren/esp32-robot-face` — organic squash-and-stretch morphing silhouette + orbit halo dot).
+   - **Tamagotchi Mini-Care Tab** (inspired by `TamaPoke` & `Pip-KeyPet`): Optional 3rd tab (`Clock | Pomo | Care`) in Quick-Flip Utility Mode with NVS-persisted `FOOD / JOY / ENE` bars and tactile **Feed / Play / Nap** buttons.
+   - Plus all Phase 2 features: QMI8658 accel+gyro tilt pupils, Shake-to-Snowglobe particles, "Don't Wake Me" desk-knock peek, Magic 8-Ball/D6/D20, ES7210 offline mic clap & groove, PCF85063 Nightstand Clock, Pomodoro 25/5, and toggleable ESP-NOW Desk Buddy (OFF by default).
+
+4. **Visual QA Tooling (`scripts/render_preview.py`) & Web Hub v3 (`/web/`):**
+   - Multi-angle offline 3D CAD QA renderer (`Front`, `Front 3/4`, `Side`, `Back 3/4`) used to verify zero wall breakthrough and true 3D dome geometry.
+   - Updated Three.js viewer (`33/33` watertight STLs loaded, live `466×466` AMOLED eye texture overlaid on the 3D model) + upgraded Eye Simulator with **Firefly Chase**, **Tamagotchi Care**, **Neko Cat**, and **Bloub**.
 
 ---
 
 ## 1. Ready-to-Print Bambu Lab P1S Plates
 
 ### Option A: One-Color Matte Black Pre-Sliced `.gcode.3mf` (Ready for P1S MicroSD Card / Bambu Handy!)
-Already sliced by Bambu Studio (`Bambu Lab P1S 0.4 nozzle`, `0.20 mm`, 4 walls, `15%` Gyroid, Textured PEI `55 °C`, `220 °C` PLA Matte, auto tree supports on build plate only):
+1. **[EYES_1_Core_And_Accessories_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_1_Core_And_Accessories_Black_P1S.gcode.3mf)** — Core + Accessories, 8 parts (`2h 57m`, `92.1 g`)
+2. **[EYES_2_Dock_And_All_3_Shells_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_2_Dock_And_All_3_Shells_Black_P1S.gcode.3mf)** — Dock + Grinchy/Pup/Cyber, 6 parts (`4h 50m`, `165.9 g`)
+3. **[EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf)** — Rocker Base + 5 Outfits, 7 parts (`110.6 g`)
+4. **[EYES_4_Avocado_v2_3D_Articulated_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_4_Avocado_v2_3D_Articulated_Black_P1S.gcode.3mf)** — **NEW True 3D Avocado v2 (all 7 parts: 3D Dome + Flesh Insert + Leaf + Twin 3-Link PIP Articulated Legs + Twin Arms)** (`2h 29m`, `78.0 g`, `0.16 mm` silky layers, **0 supports!**)
+5. **[EYES_5_Neko_Cat_3D_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_5_Neko_Cat_3D_Black_P1S.gcode.3mf)** — **NEW True 3D Kawaii Neko Cat (all 5 parts: 3D Cat Dome + Face Ring + Twin Ear Inlays + Curled Tail)** (`1h 56m`, `63.4 g`, `0.16 mm` silky layers, **0 supports!**)
 
-1. **[EYES_1_Core_And_Accessories_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_1_Core_And_Accessories_Black_P1S.gcode.3mf)** — **8 parts on 1 plate** (`2h 57m`, `92.1 g`)
-2. **[EYES_2_Dock_And_All_3_Shells_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_2_Dock_And_All_3_Shells_Black_P1S.gcode.3mf)** — **6 parts on 1 plate** (`4h 50m`, `165.9 g`)
-3. **[EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf)** — **All 7 Phase 2 parts on 1 plate** (`110.6 g`: Rocker Base + Cap + Sunglasses + Headphones + Mini Top Hat + Party Hat + Halo Ring)
-4. **[EYES_4_Avocado_Standing_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_4_Avocado_Standing_Black_P1S.gcode.3mf)** — **Standing Articulated Avocado Buddy on 1 plate** (`1h 16m`, `46.2 g`, **0 supports**: Avocado Pear Shell + Cute Leaf & Stem + Left & Right Articulated Standing Legs!)
-
-Upload all 3 straight to your P1S microSD card over LAN FTPS (then launch from **Bambu Handy → Devices → MicroSD Card → Models**):
+Upload directly to your P1S microSD card over LAN FTPS (then launch from **Bambu Handy → Devices → MicroSD Card → Models**):
 ```bash
 cd /Users/yuliavostrikova/cdima/eyes
 ./scripts/upload_to_p1s.sh <PRINTER_IP> <8_DIGIT_ACCESS_CODE>
 ```
 
 ### Option B: Zero-AMS Multi-Color Geometry Plates (`cad/exports/plates/`)
-Open directly in Bambu Studio by color:
-- `plate1_core_and_dock_charcoal.3mf` (Core + Dock — Matte Charcoal)
-- `plate2_grinchy_green.3mf` (Grinchy + Fur Crown — Apple Green)
-- `plate3_grinchy_hat_red_and_white.3mf` (Santa Hat — Red + White)
-- `plate4_pup_tan_and_antler.3mf` (Scruffy Pup + Twig Antler — Tan + Walnut)
-- `plate5_cyber_telemetry_charcoal.3mf` (Cyber Telemetry Gauge — Charcoal)
-- `plate6_phase2_accessories_and_rocker.3mf` (Rocker Base + Sunglasses + Headphones + Mini Top Hat + Party Hat + Halo Diffuser Ring)
-- `plate7_avocado_standing_buddy.3mf` (Standing Avocado Shell + Cute Leaf & Stem + Left/Right Articulated Legs — zero-AMS Green/Brown!)
+Open directly in Bambu Studio to assign colors per part with **0 purge waste**:
+- `plate1_core_and_dock_charcoal.3mf` (Core + Dock)
+- `plate2_grinchy_green.3mf` & `plate3_grinchy_hat_red_and_white.3mf` (Grinchy + Santa Hat)
+- `plate4_pup_tan_and_antler.3mf` (Scruffy Pup + Twig Antler)
+- `plate5_cyber_telemetry_charcoal.3mf` (Cyber Telemetry Gauge)
+- `plate6_phase2_accessories_and_rocker.3mf` (Rocker Base + Outfits + Halo Diffuser)
+- `plate7_avocado_v2_3d_articulated.3mf` (**True 3D Avocado v2** — Dark Green Skin + Butter-Yellow Flesh Insert + Bright Green Leaf + Espresso Brown PIP Legs & Arms!)
+- `plate8_neko_cat_3d_buddy.3mf` (**True 3D Neko Cat** — Cream/Black Body + White Bezel + Sakura Pink Inner Ears + Curled Tail!)
 
 ---
 
-## 2. Flash Verified Firmware v2.0 Once Your Board Arrives Today
+## 2. Flash Verified Firmware v3.0 Once Your Board Arrives
 
 > **Safety Reminder:** Always check `803040` LiPo **RED (`+`) / BLACK (`-`)** polarity against the Waveshare `BAT` silkscreen before plugging in! See [`hardware/LIPO_POLARITY_SAFETY.md`](./hardware/LIPO_POLARITY_SAFETY.md).
 
@@ -63,9 +65,9 @@ cd /Users/yuliavostrikova/cdima/eyes
   0x0 firmware/release/eyes_merged_0x0.bin
 ```
 
-### Verified v2.0 Release Checksums (SHA-256)
-- `firmware/release/eyes_merged_0x0.bin` (`1.1 MB`): `fe08c5dd81a7e90e3fb95d11210e77f488b7a1b38e3934489beb8d9065d574d3`
-- `firmware/release/firmware.bin` (`1.1 MB`): `2b3f463230526cde6e0596e71456397ba4596d23232f2e65a51a76b77311a840`
+### Verified v3.0 Release Checksums (SHA-256)
+- `firmware/release/eyes_merged_0x0.bin` (`1.1 MB`): `76fda6540ddbafba713ba2fab8c7b2fb407c34478b316ef0f39f3e034ac9fd86`
+- `firmware/release/firmware.bin` (`1.1 MB`): `b1860b74d5e3fe6109af51aa3a3bafd8bb10ba515d4342ff03188974f04d44ad`
 
 ---
 

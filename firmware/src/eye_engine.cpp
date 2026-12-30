@@ -20,7 +20,27 @@ void eyeEngineInit(EyeEngineState &st, uint32_t nowMs) {
     st.nextSaccadeMs = nowMs + 1600;
     st.lastInteractMs = nowMs;
     st.autoSleepDim = false;
+    st.fireflyActive = false;
+    st.fireflyT = 0.0f;
+    st.fireflyUntilMs = 0;
+    st.nextFireflyMs = nowMs + 16000;
     for (int i = 0; i < kMaxParticles; ++i) st.particles[i].life = 0.0f;
+}
+
+void eyeEngineSpawnFirefly(EyeEngineState &st, uint32_t nowMs) {
+    st.fireflyActive  = true;
+    st.fireflyT       = static_cast<float>(random(0, 628)) * 0.01f;
+    st.fireflyUntilMs = nowMs + static_cast<uint32_t>(random(7000, 12000));
+    st.nextFireflyMs  = st.fireflyUntilMs + static_cast<uint32_t>(random(22000, 45000));
+}
+
+bool eyeEngineBoopFirefly(EyeEngineState &st, uint32_t nowMs) {
+    if (!st.fireflyActive) return false;
+    st.fireflyActive = false;
+    st.nextFireflyMs = nowMs + static_cast<uint32_t>(random(24000, 48000));
+    eyeEngineSpawnBurst(st);
+    eyeEngineTriggerEmotion(st, EMO_HAPPY, 2600, nowMs);
+    return true;
 }
 
 void eyeEngineSpawnBurst(EyeEngineState &st) {
@@ -90,12 +110,31 @@ void eyeEngineUpdate(EyeEngineState &st, const AppSettings &cfg, const HardwareS
         if (p.life < 0.0f) p.life = 0.0f;
     }
 
-    // 3. Gaze Target: Touch drag > IMU gravity tilt + micro-saccades
+    // 2.5. Autonomous Glass Firefly Chaser (Hex-inspired playful bug on glass!)
+    if (!st.fireflyActive && st.activeEmotion == EMO_IDLE && !cfg.emotionLocked && nowMs >= st.nextFireflyMs) {
+        eyeEngineSpawnFirefly(st, nowMs);
+    }
+    if (st.fireflyActive) {
+        st.fireflyT += dtSec * 1.85f;
+        st.fireflyX = kCenterX + sinf(st.fireflyT * 1.3f) * 142.0f + cosf(st.fireflyT * 2.9f) * 28.0f;
+        st.fireflyY = kCenterY + sinf(st.fireflyT * 2.1f) * 112.0f - 14.0f;
+        if (nowMs >= st.fireflyUntilMs || st.activeEmotion == EMO_SLEEPY || st.activeEmotion == EMO_DIZZY) {
+            st.fireflyActive = false;
+        }
+    }
+
+    // 3. Gaze Target: Touch drag > Glass Firefly lock-on > IMU gravity tilt + micro-saccades
     if (hw.touchDown) {
         st.targetGazeX = constrain((hw.touchX - kCenterX) / 145.0f, -1.0f, 1.0f);
         st.targetGazeY = constrain((hw.touchY - kCenterY) / 145.0f, -1.0f, 1.0f);
         st.lastInteractMs = nowMs;
         float smooth = min(1.0f, dtSec * 16.0f);
+        st.gazeX += (st.targetGazeX - st.gazeX) * smooth;
+        st.gazeY += (st.targetGazeY - st.gazeY) * smooth;
+    } else if (st.fireflyActive && st.activeEmotion == EMO_IDLE) {
+        st.targetGazeX = constrain((st.fireflyX - kCenterX) / 135.0f, -1.0f, 1.0f);
+        st.targetGazeY = constrain((st.fireflyY - kCenterY) / 135.0f, -1.0f, 1.0f);
+        float smooth = min(1.0f, dtSec * 14.0f);
         st.gazeX += (st.targetGazeX - st.gazeX) * smooth;
         st.gazeY += (st.targetGazeY - st.gazeY) * smooth;
     } else {
@@ -500,6 +539,166 @@ static void drawAvocadoEyes(Arduino_GFX *g, const EyeEngineState &st, const EyeC
     if (st.activeEmotion == EMO_SLEEPY) drawSleepyZzz(g, st.animPhase, col.highlight565);
 }
 
+static void drawNekoEyes(Arduino_GFX *g, const EyeEngineState &st, const EyeColorDef &col) {
+    // Kawaii Cat ("Neko Buddy"): expressive almond cat eyes with dynamic vertical slit pupils,
+    // cute pink triangle nose, ":3" cat mouth, and subtle glowing cheek whisker ticks!
+    const float gb = fabsf(sinf(st.animPhase * 4.5f)) * -12.0f * st.groovePulse;
+    const float breath = sinf(st.animPhase * 1.1f) * 3.5f + gb;
+    const int16_t baseY = kCenterY - 12 + static_cast<int16_t>(breath);
+    const int16_t eyeSep = 86;
+    const int16_t eyeRx  = 60 + static_cast<int16_t>(st.groovePulse * 5.0f);
+    const int16_t eyeRy  = (st.activeEmotion == EMO_SURPRISED) ? 62 : 52;
+
+    if (st.activeEmotion == EMO_DIZZY) {
+        drawDizzySpiral(g, kCenterX - eyeSep, baseY, 52,  st.dizzyAngle, col.primary565, col.highlight565);
+        drawDizzySpiral(g, kCenterX + eyeSep, baseY, 52, -st.dizzyAngle, col.primary565, col.highlight565);
+        return;
+    }
+
+    const int16_t pdx = static_cast<int16_t>(st.gazeX * 22.0f);
+    const int16_t pdy = static_cast<int16_t>(st.gazeY * 14.0f);
+
+    for (int side = -1; side <= 1; side += 2) {
+        const int16_t cx = kCenterX + side * eyeSep;
+        const int16_t cy = baseY;
+
+        if (st.activeEmotion == EMO_PEEK && side == -1) {
+            g->fillRoundRect(cx - 46, cy + 4, 92, 8, 4, col.dim565);
+            continue;
+        }
+        if (st.activeEmotion == EMO_HAPPY) {
+            // Purring happy curved "^ ^" cat arches!
+            g->fillCircle(cx, cy + 12, 48, col.primary565);
+            g->fillCircle(cx, cy + 26, 48, RGB565_BLACK);
+            g->fillRect(cx - 52, cy + 22, 104, 54, RGB565_BLACK);
+            continue;
+        }
+
+        // Luminous cat iris
+        g->fillEllipse(cx, cy, eyeRx, eyeRy, col.dim565);
+        g->fillEllipse(cx, cy, eyeRx - 5, eyeRy - 5, col.primary565);
+
+        // Dynamic cat pupil: wide curious round when chasing firefly/surprised, sharp feline slit when smug/angry!
+        int16_t pRx = st.fireflyActive ? 28 : 16;
+        int16_t pRy = st.fireflyActive ? 34 : 38;
+        if (st.activeEmotion == EMO_SURPRISED) { pRx = 32; pRy = 38; }
+        else if (st.activeEmotion == EMO_ANGRY || st.activeEmotion == EMO_SMUG) { pRx = 9; pRy = 40; }
+
+        int16_t px = cx + pdx;
+        int16_t py = cy + pdy;
+        g->fillEllipse(px, py, pRx, pRy, RGB565_BLACK);
+        g->fillCircle(px - 10, py - 14, 9, RGB565_WHITE);
+        g->fillCircle(px + 9,  py + 12, 4, col.highlight565);
+
+        // Eyelids & blink
+        int16_t blinkH = static_cast<int16_t>(st.blinkAmount * (eyeRy * 2 + 12));
+        if (blinkH > 0) g->fillRect(cx - eyeRx - 6, cy - eyeRy - 6, eyeRx * 2 + 12, blinkH, RGB565_BLACK);
+        if (st.activeEmotion == EMO_SLEEPY) {
+            g->fillRect(cx - eyeRx - 6, cy - eyeRy - 6, eyeRx * 2 + 12, eyeRy + 16, RGB565_BLACK);
+        } else if (st.activeEmotion == EMO_PEEK || st.activeEmotion == EMO_SMUG) {
+            g->fillRect(cx - eyeRx - 6, cy - eyeRy - 6, eyeRx * 2 + 12, 36, RGB565_BLACK);
+        } else if (st.activeEmotion == EMO_ANGRY) {
+            g->fillTriangle(cx - side * (eyeRx + 6), cy - eyeRy - 4,
+                            cx + side * (eyeRx + 6), cy - eyeRy - 4,
+                            cx - side * (eyeRx + 6), cy + 2, RGB565_BLACK);
+        }
+    }
+
+    // Cute sakura-pink cat nose & ":3" cat smile
+    const uint16_t pink = rgb565(255, 130, 170);
+    int16_t ny = baseY + 66;
+    g->fillTriangle(kCenterX - 11, ny - 4, kCenterX + 11, ny - 4, kCenterX, ny + 8, pink);
+    g->drawCircle(kCenterX - 14, ny + 14, 14, col.dim565);
+    g->drawCircle(kCenterX + 14, ny + 14, 14, col.dim565);
+    g->fillRect(kCenterX - 30, ny - 2, 60, 16, RGB565_BLACK);
+    g->fillTriangle(kCenterX - 11, ny - 4, kCenterX + 11, ny - 4, kCenterX, ny + 8, pink);
+
+    // Subtle glowing cheek whisker accents
+    for (int side = -1; side <= 1; side += 2) {
+        int16_t wx = kCenterX + side * 124;
+        g->drawLine(wx, ny - 4, wx + side * 36, ny - 12, col.dim565);
+        g->drawLine(wx, ny + 8, wx + side * 38, ny + 10, col.dim565);
+    }
+    if (st.activeEmotion == EMO_SLEEPY) drawSleepyZzz(g, st.animPhase, col.dim565);
+}
+
+static void drawBloubEyes(Arduino_GFX *g, const EyeEngineState &st, const EyeColorDef &col) {
+    // Organic Morphing Vector Blob ("Bloub"-inspired): smooth luminous organic body
+    // with squash-and-stretch breathing, sphere-tangent leaning eyes, and floating orbit halo!
+    const float gb = sinf(st.animPhase * 4.6f) * st.groovePulse * 14.0f;
+    const float squash = sinf(st.animPhase * 1.4f) * 8.0f + gb;
+    const int16_t bodyRx = 148 + static_cast<int16_t>(squash);
+    const int16_t bodyRy = 136 - static_cast<int16_t>(squash * 0.7f);
+    const int16_t bx = kCenterX + static_cast<int16_t>(st.gazeX * 14.0f);
+    const int16_t by = kCenterY + 6 + static_cast<int16_t>(st.gazeY * 10.0f);
+
+    // Subtle orbit swoosh ring + glowing satellite dot (Bloub signature!)
+    float orbA = st.animPhase * 0.9f;
+    int16_t ox = kCenterX + static_cast<int16_t>(cosf(orbA) * 196.0f);
+    int16_t oy = kCenterY + static_cast<int16_t>(sinf(orbA) * 172.0f);
+    g->drawCircle(kCenterX, kCenterY, 196, col.dim565);
+    g->fillCircle(ox, oy, 8, col.highlight565);
+
+    // Luminous white-on-black organic blob body (egg/rounded silhouette)
+    g->fillEllipse(bx, by + 12, bodyRx, bodyRy - 10, col.primary565);
+    g->fillEllipse(bx, by - 22, bodyRx - 18, bodyRy - 18, col.primary565);
+    // Soft inner specular crescent
+    g->fillEllipse(bx - 48, by - 78, 36, 16, col.highlight565);
+
+    const int16_t eyeSep = 54;
+    const int16_t fx = bx + static_cast<int16_t>(st.gazeX * 34.0f);
+    const int16_t fy = by - 12 + static_cast<int16_t>(st.gazeY * 22.0f);
+
+    if (st.activeEmotion == EMO_DIZZY) {
+        drawDizzySpiral(g, fx - eyeSep, fy, 36,  st.dizzyAngle, RGB565_BLACK, col.dim565);
+        drawDizzySpiral(g, fx + eyeSep, fy, 36, -st.dizzyAngle, RGB565_BLACK, col.dim565);
+        return;
+    }
+
+    int16_t eyeW = 30;
+    int16_t eyeH = (st.activeEmotion == EMO_SURPRISED) ? 58 : (st.activeEmotion == EMO_SLEEPY ? 12 : 46);
+    int16_t effH = max(static_cast<int16_t>(6), static_cast<int16_t>(eyeH * (1.0f - st.blinkAmount)));
+
+    // Punched pure-black eyes on the glowing blob body (signature sphere-tangent look!)
+    for (int side = -1; side <= 1; side += 2) {
+        int16_t ex = fx + side * eyeSep;
+        int16_t ey = fy;
+        if (st.activeEmotion == EMO_PEEK && side == -1) {
+            g->fillRoundRect(ex - 18, ey - 3, 36, 6, 3, RGB565_BLACK);
+            continue;
+        }
+        if (st.activeEmotion == EMO_HAPPY) {
+            g->fillCircle(ex, ey + 6, 22, RGB565_BLACK);
+            g->fillCircle(ex, ey + 16, 22, col.primary565);
+            continue;
+        }
+        g->fillRoundRect(ex - eyeW / 2, ey - effH / 2, eyeW, effH, min(eyeW / 2, effH / 2), RGB565_BLACK);
+        if (effH > 20) {
+            g->fillCircle(ex - 5, ey - effH / 4, 5, RGB565_WHITE);
+        }
+        if (st.activeEmotion == EMO_ANGRY) {
+            g->fillTriangle(ex - side * 20, ey - effH / 2 - 4,
+                            ex + side * 20, ey - effH / 2 - 4,
+                            ex - side * 20, ey + 2, col.primary565);
+        }
+    }
+    if (st.activeEmotion == EMO_SLEEPY) drawSleepyZzz(g, st.animPhase, col.dim565);
+}
+
+static void drawFirefly(Arduino_GFX *g, const EyeEngineState &st) {
+    if (!st.fireflyActive) return;
+    int16_t fx = static_cast<int16_t>(st.fireflyX);
+    int16_t fy = static_cast<int16_t>(st.fireflyY);
+    int16_t wingY = static_cast<int16_t>(sinf(st.animPhase * 16.0f) * 5.0f);
+    uint16_t glowOuter = rgb565(90, 140, 24);
+    uint16_t glowCore  = rgb565(235, 255, 110);
+    g->fillCircle(fx, fy, 13, glowOuter);
+    g->fillEllipse(fx - 7, fy - 5 + wingY, 6, 3, RGB565_WHITE);
+    g->fillEllipse(fx + 7, fy - 5 - wingY, 6, 3, RGB565_WHITE);
+    g->fillCircle(fx, fy, 6, glowCore);
+    g->fillCircle(fx, fy, 3, RGB565_WHITE);
+}
+
 void eyeEngineRender(Arduino_GFX *canvas, const EyeEngineState &st, const AppSettings &cfg,
                      const HardwareState &hw, bool buddyNearby) {
     canvas->fillScreen(RGB565_BLACK);
@@ -509,11 +708,14 @@ void eyeEngineRender(Arduino_GFX *canvas, const EyeEngineState &st, const AppSet
         case CHAR_GRINCHY: drawGrinchyEyes(canvas, st, col); break;
         case CHAR_PUP:     drawPupEyes(canvas, st, col);     break;
         case CHAR_AVOCADO: drawAvocadoEyes(canvas, st, col); break;
+        case CHAR_NEKO:    drawNekoEyes(canvas, st, col);    break;
+        case CHAR_BLOUB:   drawBloubEyes(canvas, st, col);   break;
         case CHAR_ORBIT:
         default:           drawOrbitEyes(canvas, st, col);   break;
     }
 
-    // Draw Snowglobe / Sparkle / Matrix particles over the eyes
+    // Draw Glass Firefly & Snowglobe/Sparkle particles over the eyes
+    drawFirefly(canvas, st);
     drawParticles(canvas, st, cfg.character, col);
 
     // Subtle music-groove EQ pulse dots at bottom bezel when music/voice is active

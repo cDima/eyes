@@ -83,6 +83,8 @@ function renderSimControls(state) {
 sim = new EyeSimulator(eyeCanvas, renderSimControls);
 renderSimControls(sim.getState());
 
+document.getElementById("btnFirefly").onclick = () => sim.triggerFirefly();
+document.getElementById("btnCare").onclick = () => sim.openUtility("care");
 document.getElementById("btnShake").onclick = () => sim.triggerShake();
 document.getElementById("btnKnock").onclick = () => sim.triggerDeskKnock();
 document.getElementById("btnClap").onclick = () => sim.triggerMicClap();
@@ -130,6 +132,7 @@ function renderViewerPresets() {
       }
       renderViewerPresets();
       if (key === "avocado") sim.setCharacter(3);
+      else if (key === "cat") sim.setCharacter(4);
       else if (key.startsWith("grinchy")) sim.setCharacter(0);
       else if (key === "pup") sim.setCharacter(1);
       else sim.setCharacter(2);

@@ -12,10 +12,17 @@ import { STLLoader } from "three/addons/loaders/STLLoader.js";
 
 export const CONFIG_PRESETS = {
   avocado: {
-    label: "Avocado (Standing)",
+    label: "Avocado v2 (3D + Yellow Insert + PIP Legs)",
     groups: ["core", "avocado"],
     excludeIds: [],
     eyeHex: "#FFFFFF",
+    defaultBase: "none",
+  },
+  cat: {
+    label: "Neko Cat (3D + Pink Ears + Tail)",
+    groups: ["core", "cat"],
+    excludeIds: [],
+    eyeHex: "#F59E20",
     defaultBase: "none",
   },
   grinchy_hat: {
@@ -213,11 +220,11 @@ export class CadViewer3D {
                 const [rx, ry, rz] = spec.assembly_rot_deg.map(THREE.MathUtils.degToRad);
                 mesh.rotation.set(rx, ry, rz);
 
-                // Mount articulated avocado legs inside hip pivot groups (Y=-39, Z=-7.8) so they swing cleanly!
-                if (spec.id === "avocado_leg_left" || spec.id === "avocado_leg_right") {
+                // Mount articulated avocado legs & waving arms inside pivot groups so they swing cleanly!
+                if (spec.id === "avocado_leg_left" || spec.id === "avocado_leg_right" || spec.id === "avocado_arm_left" || spec.id === "avocado_arm_right") {
                   const pivot = new THREE.Group();
-                  pivot.position.set(spec.assembly_pos[0], -39.0, -7.8);
-                  mesh.position.set(0, -24.5, 0);
+                  pivot.position.set(...spec.assembly_pos);
+                  mesh.position.set(0, 0, 0);
                   pivot.add(mesh);
                   this.rootGroup.add(pivot);
                   this.legPivots[spec.id] = pivot;
@@ -328,8 +335,8 @@ export class CadViewer3D {
         this.legPivots[id].visible = visible;
         this.legPivots[id].position.set(
           ax + ex * this.explodeFactor,
-          -39.0 + ey * this.explodeFactor,
-          -7.8 + ez * this.explodeFactor
+          ay + ey * this.explodeFactor,
+          az + ez * this.explodeFactor
         );
       } else {
         mesh.position.set(
@@ -343,11 +350,11 @@ export class CadViewer3D {
       if ((spec.group === "core" || spec.group === "dock" || spec.group === "rocker") && this.colorOverrides.core) {
         targetHex = this.colorOverrides.core;
       } else if (
-        (id === "grinchy_shell" || id === "grinchy_fur_crown" || id === "pup_shell" || id.startsWith("pup_ear") || id === "cyber_telemetry_shell" || id === "avocado_shell") &&
+        (id === "grinchy_shell" || id === "grinchy_fur_crown" || id === "pup_shell" || id.startsWith("pup_ear") || id === "cyber_telemetry_shell" || id === "avocado_shell" || id === "cat_shell" || id === "cat_tail_stand") &&
         this.colorOverrides.shell
       ) {
         targetHex = this.colorOverrides.shell;
-      } else if ((id === "grinchy_hat_body" || id === "pup_antler_band" || id === "acc_headphones_band" || id === "acc_party_hat" || id === "avocado_leaf_stem") && this.colorOverrides.accent) {
+      } else if ((id === "grinchy_hat_body" || id === "pup_antler_band" || id === "acc_headphones_band" || id === "acc_party_hat" || id === "avocado_flesh_insert" || id.startsWith("cat_ear_inlay")) && this.colorOverrides.accent) {
         targetHex = this.colorOverrides.accent;
       }
 
@@ -374,16 +381,20 @@ export class CadViewer3D {
       this.rockPivot.rotation.z = 0;
     }
 
-    // Articulated Avocado leg kick/dangle swing animation around hip C-clip axis!
+    // Articulated Avocado leg kick & waving arm animation!
     if (this.legKickAmp > 0.005) {
       this.legKickPhase += dt * 11.5;
       this.legKickAmp *= Math.pow(0.28, dt);
       const swing = Math.sin(this.legKickPhase) * this.legKickAmp;
       if (this.legPivots.avocado_leg_left)  this.legPivots.avocado_leg_left.rotation.x  =  swing;
       if (this.legPivots.avocado_leg_right) this.legPivots.avocado_leg_right.rotation.x = -swing;
+      if (this.legPivots.avocado_arm_left)  this.legPivots.avocado_arm_left.rotation.z  = -swing * 0.85;
+      if (this.legPivots.avocado_arm_right) this.legPivots.avocado_arm_right.rotation.z =  swing * 0.85;
     } else {
       if (this.legPivots.avocado_leg_left)  this.legPivots.avocado_leg_left.rotation.x  = 0;
       if (this.legPivots.avocado_leg_right) this.legPivots.avocado_leg_right.rotation.x = 0;
+      if (this.legPivots.avocado_arm_left)  this.legPivots.avocado_arm_left.rotation.z  = 0;
+      if (this.legPivots.avocado_arm_right) this.legPivots.avocado_arm_right.rotation.z = 0;
     }
 
     if (this.screenTexture) {

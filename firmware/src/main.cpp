@@ -80,6 +80,9 @@ static void handleSerialDebugCommands() {
         case '2': s_settings.character = CHAR_PUP;     s_settings.colorId = COLOR_WARM_AMBER;   settingsSave(s_settings); break;
         case '3': s_settings.character = CHAR_ORBIT;   s_settings.colorId = COLOR_ICE_CYAN;     settingsSave(s_settings); break;
         case '4': s_settings.character = CHAR_AVOCADO; s_settings.colorId = COLOR_PURE_WHITE;   settingsSave(s_settings); break;
+        case '5': s_settings.character = CHAR_NEKO;    s_settings.colorId = COLOR_WARM_AMBER;   settingsSave(s_settings); break;
+        case '6': s_settings.character = CHAR_BLOUB;   s_settings.colorId = COLOR_PURE_WHITE;   settingsSave(s_settings); break;
+        case 'f': eyeEngineSpawnFirefly(s_eyes, now); break;
         case 'h': eyeEngineTriggerEmotion(s_eyes, EMO_HAPPY, 3500, now); audioPlay(SFX_PET); break;
         case 'd': eyeEngineTriggerEmotion(s_eyes, EMO_DIZZY, 4200, now); audioPlay(SFX_DIZZY); break;
         case 'k': eyeEngineTriggerEmotion(s_eyes, EMO_PEEK,  2200, now); audioPlay(SFX_KNOCK_PEEK); break;
@@ -140,9 +143,9 @@ void loop() {
     if (dtSec > 0.1f) dtSec = 0.016f;
     s_lastFrameMs = now;
 
-    // 1. Poll sensors, touch gestures, Pomodoro tick, and optional ESP-NOW beacon
+    // 1. Poll sensors, touch gestures, Pomodoro/Care tick, and optional ESP-NOW beacon
     halUpdate(s_hw, now);
-    utilityUpdate(s_util, now);
+    utilityUpdate(s_util, s_settings, now);
     espNowBuddyUpdate(s_buddy, s_settings, s_eyes.activeEmotion, now);
     handleSerialDebugCommands();
 
@@ -169,13 +172,17 @@ void loop() {
             s_screen = SCREEN_UTILITY;
             audioPlay(SFX_CLICK);
         }
-        // Single Tap / Pet -> Happy reaction
+        // Single Tap / Pet -> Boop Firefly if present, else Happy reaction + Care joy bump!
         else if (s_hw.gesture == GESTURE_TAP) {
-            if (s_eyes.activeEmotion == EMO_SLEEPY || s_eyes.activeEmotion == EMO_PEEK) {
+            if (eyeEngineBoopFirefly(s_eyes, now)) {
+                s_settings.petJoy = min<uint8_t>(100, s_settings.petJoy + 6);
+                audioPlay(SFX_BUDDY_HI);
+            } else if (s_eyes.activeEmotion == EMO_SLEEPY || s_eyes.activeEmotion == EMO_PEEK) {
                 eyeEngineTriggerEmotion(s_eyes, EMO_SURPRISED, 1400, now);
                 audioPlay(SFX_CLICK);
             } else {
                 eyeEngineTriggerEmotion(s_eyes, EMO_HAPPY, 3200, now);
+                s_settings.petJoy = min<uint8_t>(100, s_settings.petJoy + 3);
                 if (s_settings.character == CHAR_PUP)          audioPlay(SFX_BARK);
                 else if (s_settings.character == CHAR_GRINCHY) audioPlay(SFX_SMUG);
                 else                                           audioPlay(SFX_PET);
