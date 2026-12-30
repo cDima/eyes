@@ -1,0 +1,338 @@
+{
+  "passed": true,
+  "stl_count": 14,
+  "plate_count": 5,
+  "stls": [
+    {
+      "file": "charging_dock_base.stl",
+      "errors": [],
+      "triangles": 1750,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        87.99,
+        87.93,
+        40.0
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 131.43,
+      "size_kb": 85.5
+    },
+    {
+      "file": "charging_dock_cap.stl",
+      "errors": [],
+      "triangles": 2328,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        55.46,
+        55.3,
+        5.4
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 6.9,
+      "size_kb": 113.8
+    },
+    {
+      "file": "core_backplate.stl",
+      "errors": [],
+      "triangles": 5386,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        74.0,
+        74.0,
+        13.2
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 36.54,
+      "size_kb": 263.1
+    },
+    {
+      "file": "core_body.stl",
+      "errors": [],
+      "triangles": 5866,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        74.0,
+        74.0,
+        23.6
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 36.63,
+      "size_kb": 286.5
+    },
+    {
+      "file": "cyber_telemetry_shell.stl",
+      "errors": [],
+      "triangles": 5576,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        73.99,
+        85.0,
+        22.8
+      ],
+      "z_min_mm": -0.0,
+      "volume_cm3": 44.82,
+      "size_kb": 272.3
+    },
+    {
+      "file": "grinchy_fur_crown.stl",
+      "errors": [],
+      "triangles": 11452,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        25.1,
+        14.0,
+        25.0
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 2.58,
+      "size_kb": 559.3
+    },
+    {
+      "file": "grinchy_hat_body.stl",
+      "errors": [],
+      "triangles": 3620,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        42.1,
+        32.99,
+        32.72
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 12.87,
+      "size_kb": 176.8
+    },
+    {
+      "file": "grinchy_hat_brim.stl",
+      "errors": [],
+      "triangles": 5078,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        49.6,
+        49.6,
+        8.4
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 7.01,
+      "size_kb": 248.0
+    },
+    {
+      "file": "grinchy_hat_pom.stl",
+      "errors": [],
+      "triangles": 1652,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        15.58,
+        15.56,
+        14.8
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 1.8,
+      "size_kb": 80.7
+    },
+    {
+      "file": "grinchy_shell.stl",
+      "errors": [],
+      "triangles": 5546,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        85.36,
+        77.91,
+        20.8
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 38.08,
+      "size_kb": 270.9
+    },
+    {
+      "file": "pup_antler_band.stl",
+      "errors": [],
+      "triangles": 1296,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        70.09,
+        59.25,
+        11.4
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 7.05,
+      "size_kb": 63.4
+    },
+    {
+      "file": "pup_ear_left.stl",
+      "errors": [],
+      "triangles": 3328,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        34.5,
+        21.25,
+        8.74
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 2.61,
+      "size_kb": 162.6
+    },
+    {
+      "file": "pup_ear_right.stl",
+      "errors": [],
+      "triangles": 3252,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        41.0,
+        32.07,
+        8.43
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 3.41,
+      "size_kb": 158.9
+    },
+    {
+      "file": "pup_shell.stl",
+      "errors": [],
+      "triangles": 10544,
+      "watertight": true,
+      "winding_consistent": true,
+      "bodies": 1,
+      "extents_mm": [
+        84.56,
+        83.91,
+        20.8
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 38.73,
+      "size_kb": 514.9
+    }
+  ],
+  "plates": [
+    {
+      "file": "plate1_core_and_dock_charcoal.3mf",
+      "errors": [],
+      "objects": 4,
+      "extents_mm": [
+        178.0,
+        180.94,
+        40.0
+      ],
+      "min_xyz_mm": [
+        39.0,
+        43.0,
+        0.0
+      ],
+      "max_xyz_mm": [
+        217.0,
+        223.94,
+        40.0
+      ],
+      "size_kb": 203.0
+    },
+    {
+      "file": "plate2_grinchy_green.3mf",
+      "errors": [],
+      "objects": 2,
+      "extents_mm": [
+        123.57,
+        77.91,
+        25.0
+      ],
+      "min_xyz_mm": [
+        65.32,
+        90.59,
+        0.0
+      ],
+      "max_xyz_mm": [
+        188.89,
+        168.5,
+        25.0
+      ],
+      "size_kb": 258.8
+    },
+    {
+      "file": "plate3_grinchy_hat_red_and_white.3mf",
+      "errors": [],
+      "objects": 3,
+      "extents_mm": [
+        105.29,
+        76.58,
+        32.72
+      ],
+      "min_xyz_mm": [
+        75.51,
+        85.2,
+        0.0
+      ],
+      "max_xyz_mm": [
+        180.8,
+        161.78,
+        32.72
+      ],
+      "size_kb": 150.2
+    },
+    {
+      "file": "plate4_pup_tan_and_antler.3mf",
+      "errors": [],
+      "objects": 4,
+      "extents_mm": [
+        160.78,
+        184.26,
+        20.8
+      ],
+      "min_xyz_mm": [
+        43.72,
+        40.14,
+        0.0
+      ],
+      "max_xyz_mm": [
+        204.5,
+        224.4,
+        20.8
+      ],
+      "size_kb": 281.8
+    },
+    {
+      "file": "plate5_cyber_telemetry_charcoal.3mf",
+      "errors": [],
+      "objects": 1,
+      "extents_mm": [
+        73.99,
+        85.0,
+        22.8
+      ],
+      "min_xyz_mm": [
+        91.0,
+        80.0,
+        0.0
+      ],
+      "max_xyz_mm": [
+        165.0,
+        165.0,
+        22.8
+      ],
+      "size_kb": 71.0
+    }
+  ]
+}

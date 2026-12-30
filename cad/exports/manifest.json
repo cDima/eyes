@@ -1,0 +1,484 @@
+{
+  "project": "EYES Desk Companion",
+  "board": "Waveshare ESP32-S3-Touch-AMOLED-1.75 (SKU 31261)",
+  "printer": "Bambu Lab P1S (256x256x256 mm)",
+  "tolerances_mm": {
+    "min_wall": 1.6,
+    "snap_clearance": 0.25,
+    "magnet_press_fit_diameter": 10.18,
+    "magnet_press_fit_depth": 3.15
+  },
+  "parts": [
+    {
+      "id": "core_body",
+      "label": "Universal Core Chassis",
+      "group": "core",
+      "filament": "Matte Charcoal PLA",
+      "color": "#2A2E35",
+      "stl": "cad/exports/stl/core_body.stl",
+      "dims_mm": [
+        74.0,
+        74.0,
+        23.6
+      ],
+      "volume_cm3": 36.72,
+      "est_weight_g": 19.1,
+      "assembly_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        180.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "core_backplate",
+      "label": "Core Speaker Acoustic Backplate",
+      "group": "core",
+      "filament": "Matte Charcoal PLA",
+      "color": "#23272D",
+      "stl": "cad/exports/stl/core_backplate.stl",
+      "dims_mm": [
+        74.0,
+        74.0,
+        13.2
+      ],
+      "volume_cm3": 36.57,
+      "est_weight_g": 19.0,
+      "assembly_pos": [
+        0.0,
+        0.0,
+        -33.8
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        0.0,
+        -28.0
+      ]
+    },
+    {
+      "id": "grinchy_shell",
+      "label": "Grinchy Furrowed Faceplate",
+      "group": "grinchy",
+      "filament": "Apple Green PLA Matte",
+      "color": "#5CB83C",
+      "stl": "cad/exports/stl/grinchy_shell.stl",
+      "dims_mm": [
+        85.36,
+        77.91,
+        20.8
+      ],
+      "volume_cm3": 38.16,
+      "est_weight_g": 19.9,
+      "assembly_pos": [
+        0.0,
+        0.0,
+        2.6
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        180.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        0.0,
+        26.0
+      ]
+    },
+    {
+      "id": "grinchy_fur_crown",
+      "label": "Grinchy Tufted Fur Crown",
+      "group": "grinchy",
+      "filament": "Apple Green PLA Matte",
+      "color": "#5CB83C",
+      "stl": "cad/exports/stl/grinchy_fur_crown.stl",
+      "dims_mm": [
+        25.1,
+        14.0,
+        25.0
+      ],
+      "volume_cm3": 2.58,
+      "est_weight_g": 1.3,
+      "assembly_pos": [
+        0.0,
+        38.5,
+        -8.5
+      ],
+      "assembly_rot_deg": [
+        -90.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        26.0,
+        22.0
+      ]
+    },
+    {
+      "id": "grinchy_hat_body",
+      "label": "Santa Hat Body (Red)",
+      "group": "grinchy_hat",
+      "filament": "Scarlet Red PLA Matte",
+      "color": "#D9363E",
+      "stl": "cad/exports/stl/grinchy_hat_body.stl",
+      "dims_mm": [
+        42.11,
+        33.0,
+        32.72
+      ],
+      "volume_cm3": 13.05,
+      "est_weight_g": 6.8,
+      "assembly_pos": [
+        0.0,
+        39.0,
+        -8.5
+      ],
+      "assembly_rot_deg": [
+        -90.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        44.0,
+        24.0
+      ]
+    },
+    {
+      "id": "grinchy_hat_brim",
+      "label": "Santa Hat Fur Brim (White)",
+      "group": "grinchy_hat",
+      "filament": "Ivory White PLA Matte",
+      "color": "#F3F4F6",
+      "stl": "cad/exports/stl/grinchy_hat_brim.stl",
+      "dims_mm": [
+        49.6,
+        49.6,
+        8.4
+      ],
+      "volume_cm3": 7.02,
+      "est_weight_g": 3.7,
+      "assembly_pos": [
+        0.0,
+        38.2,
+        -8.5
+      ],
+      "assembly_rot_deg": [
+        -90.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        32.0,
+        24.0
+      ]
+    },
+    {
+      "id": "grinchy_hat_pom",
+      "label": "Santa Hat Pom-Pom (White)",
+      "group": "grinchy_hat",
+      "filament": "Ivory White PLA Matte",
+      "color": "#F3F4F6",
+      "stl": "cad/exports/stl/grinchy_hat_pom.stl",
+      "dims_mm": [
+        15.6,
+        15.6,
+        14.8
+      ],
+      "volume_cm3": 1.83,
+      "est_weight_g": 1.0,
+      "assembly_pos": [
+        24.0,
+        67.0,
+        -8.5
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        0.0,
+        -65.0
+      ],
+      "explode_offset": [
+        16.0,
+        56.0,
+        24.0
+      ]
+    },
+    {
+      "id": "pup_shell",
+      "label": "Scruffy Pup Head Shell",
+      "group": "pup",
+      "filament": "Caramel Tan PLA Matte",
+      "color": "#C68B59",
+      "stl": "cad/exports/stl/pup_shell.stl",
+      "dims_mm": [
+        84.56,
+        83.91,
+        20.8
+      ],
+      "volume_cm3": 38.78,
+      "est_weight_g": 20.2,
+      "assembly_pos": [
+        0.0,
+        0.0,
+        2.6
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        180.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        0.0,
+        26.0
+      ]
+    },
+    {
+      "id": "pup_ear_left",
+      "label": "Pup Left Semi-Perked Ear",
+      "group": "pup",
+      "filament": "Caramel Tan PLA Matte",
+      "color": "#B87A48",
+      "stl": "cad/exports/stl/pup_ear_left.stl",
+      "dims_mm": [
+        34.5,
+        21.26,
+        8.8
+      ],
+      "volume_cm3": 2.64,
+      "est_weight_g": 1.4,
+      "assembly_pos": [
+        -35.0,
+        14.0,
+        -8.5
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        180.0,
+        0.0
+      ],
+      "explode_offset": [
+        -26.0,
+        10.0,
+        22.0
+      ]
+    },
+    {
+      "id": "pup_ear_right",
+      "label": "Pup Right Floppy Ear",
+      "group": "pup",
+      "filament": "Caramel Tan PLA Matte",
+      "color": "#B87A48",
+      "stl": "cad/exports/stl/pup_ear_right.stl",
+      "dims_mm": [
+        41.0,
+        32.08,
+        8.44
+      ],
+      "volume_cm3": 3.44,
+      "est_weight_g": 1.8,
+      "assembly_pos": [
+        35.0,
+        10.5,
+        -8.5
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        26.0,
+        8.0,
+        22.0
+      ]
+    },
+    {
+      "id": "pup_antler_band",
+      "label": "Pup Single-Antler Headband",
+      "group": "pup",
+      "filament": "Dark Walnut Brown PLA Matte",
+      "color": "#6B4423",
+      "stl": "cad/exports/stl/pup_antler_band.stl",
+      "dims_mm": [
+        70.09,
+        59.25,
+        11.4
+      ],
+      "volume_cm3": 7.05,
+      "est_weight_g": 3.7,
+      "assembly_pos": [
+        0.0,
+        0.5,
+        -14.5
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        32.0,
+        20.0
+      ]
+    },
+    {
+      "id": "cyber_telemetry_shell",
+      "label": "Cyber Telemetry Gauge Shell",
+      "group": "cyber",
+      "filament": "Titanium Charcoal PLA",
+      "color": "#454D59",
+      "stl": "cad/exports/stl/cyber_telemetry_shell.stl",
+      "dims_mm": [
+        74.0,
+        85.0,
+        22.8
+      ],
+      "volume_cm3": 44.82,
+      "est_weight_g": 23.3,
+      "assembly_pos": [
+        0.0,
+        0.0,
+        2.6
+      ],
+      "assembly_rot_deg": [
+        0.0,
+        180.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        0.0,
+        26.0
+      ]
+    },
+    {
+      "id": "charging_dock_base",
+      "label": "Universal Weighted Charging Dock",
+      "group": "dock",
+      "filament": "Matte Charcoal PLA",
+      "color": "#1E2228",
+      "stl": "cad/exports/stl/charging_dock_base.stl",
+      "dims_mm": [
+        88.06,
+        87.97,
+        40.0
+      ],
+      "volume_cm3": 133.12,
+      "est_weight_g": 69.3,
+      "assembly_pos": [
+        0.0,
+        -56.0,
+        -14.0
+      ],
+      "assembly_rot_deg": [
+        -90.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        -30.0,
+        -8.0
+      ]
+    },
+    {
+      "id": "charging_dock_cap",
+      "label": "Dock Ballast Chamber Cap",
+      "group": "dock",
+      "filament": "Matte Charcoal PLA",
+      "color": "#181B20",
+      "stl": "cad/exports/stl/charging_dock_cap.stl",
+      "dims_mm": [
+        55.5,
+        55.31,
+        5.4
+      ],
+      "volume_cm3": 6.91,
+      "est_weight_g": 3.6,
+      "assembly_pos": [
+        0.0,
+        -58.8,
+        -14.0
+      ],
+      "assembly_rot_deg": [
+        -90.0,
+        0.0,
+        0.0
+      ],
+      "explode_offset": [
+        0.0,
+        -52.0,
+        -8.0
+      ]
+    }
+  ],
+  "plates": [
+    {
+      "file": "cad/exports/plates/plate1_core_and_dock_charcoal.3mf",
+      "name": "plate1_core_and_dock_charcoal.3mf",
+      "parts": [
+        "core_body",
+        "core_backplate",
+        "charging_dock_base",
+        "charging_dock_cap"
+      ],
+      "est_weight_g": 111.0
+    },
+    {
+      "file": "cad/exports/plates/plate2_grinchy_green.3mf",
+      "name": "plate2_grinchy_green.3mf",
+      "parts": [
+        "grinchy_shell",
+        "grinchy_fur_crown"
+      ],
+      "est_weight_g": 21.2
+    },
+    {
+      "file": "cad/exports/plates/plate3_grinchy_hat_red_and_white.3mf",
+      "name": "plate3_grinchy_hat_red_and_white.3mf",
+      "parts": [
+        "grinchy_hat_body",
+        "grinchy_hat_brim",
+        "grinchy_hat_pom"
+      ],
+      "est_weight_g": 11.5
+    },
+    {
+      "file": "cad/exports/plates/plate4_pup_tan_and_antler.3mf",
+      "name": "plate4_pup_tan_and_antler.3mf",
+      "parts": [
+        "pup_shell",
+        "pup_ear_left",
+        "pup_ear_right",
+        "pup_antler_band"
+      ],
+      "est_weight_g": 27.1
+    },
+    {
+      "file": "cad/exports/plates/plate5_cyber_telemetry_charcoal.3mf",
+      "name": "plate5_cyber_telemetry_charcoal.3mf",
+      "parts": [
+        "cyber_telemetry_shell"
+      ],
+      "est_weight_g": 23.3
+    }
+  ]
+}
