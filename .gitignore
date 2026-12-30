@@ -1,0 +1,17 @@
+# Python & virtualenvs
+.venv-cad/
+.venv-pio/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# PlatformIO build artifacts (release binaries in firmware/release/ are committed)
+firmware/.pio/
+firmware/.vscode/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
