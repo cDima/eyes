@@ -34,7 +34,7 @@ from cad import params as P
 
 
 def _ground_to_z0(part: Part) -> Part:
-    bb = part.bounding_box()
+    bb = part.bounding_box(optimal=True)
     if abs(bb.min.Z) > 1e-6:
         part = part.translate((0.0, 0.0, -bb.min.Z))
     return part
@@ -67,50 +67,52 @@ def build_pup_shell() -> Part:
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).locate(Location((0.0, 0.0, 3.2)))
 
-    # 2. Scruffy layered cheek fur tufts (both sides)
+    # 2. Scruffy layered cheek fur tufts seated cleanly from Z=0 at <=44° (ZERO mid-air spheres!)
     for sign in (-1.0, 1.0):
-        for idx, (ox, oy, rad) in enumerate([
-            (34.0, -6.0, 7.2),
-            (32.5, -16.0, 6.8),
-            (26.5, -24.5, 6.4),
-        ]):
-            tuft = (
-                Sphere(radius=rad)
-                .scale((1.15, 0.88, 0.88))
-                .locate(Location((sign * ox, oy, 10.2 + (idx % 2) * 1.2)))
-            )
+        for ox, oy, rad in [
+            (34.0, -6.0, 6.8),
+            (32.5, -16.0, 6.5),
+            (26.5, -24.5, 6.2),
+        ]:
+            tuft = _loft_circles([
+                (sign * ox, oy,  0.0, rad * 0.72),
+                (sign * ox, oy,  2.8, rad),
+                (sign * ox, oy, 17.5, rad),
+                (sign * ox, oy, depth, rad * 0.78),
+            ])
             part += tuft
 
-    # 3. Scruffy chin beard tuft (3 overlapping fur lobes at bottom -Y)
-    for cx, cy, r_chin in [(-9.5, -35.0, 6.6), (0.0, -37.0, 7.6), (9.5, -35.0, 6.6)]:
-        lobe = (
-            Sphere(radius=r_chin)
-            .scale((0.95, 1.15, 0.85))
-            .locate(Location((cx, cy, 10.0)))
-        )
+    # 3. Scruffy chin beard tuft seated cleanly from Z=0 at <=44° (ZERO supports!)
+    for cx, cy, r_chin in [(-9.5, -34.5, 6.2), (0.0, -36.5, 7.2), (9.5, -34.5, 6.2)]:
+        lobe = _loft_circles([
+            (cx, cy,  0.0, r_chin * 0.72),
+            (cx, cy,  2.8, r_chin),
+            (cx, cy, 17.5, r_chin),
+            (cx, cy, depth, r_chin * 0.78),
+        ])
         part += lobe
 
-    # 4. Cute doggie nose button below AMOLED rim
-    part += (
-        Sphere(radius=4.8)
-        .scale((1.35, 0.92, 0.65))
-        .locate(Location((0.0, -26.8, 2.2)))
-    )
+    # 4. Cute doggie nose button seated flat at Z=0
+    part += _loft_circles([
+        (0.0, -26.8, 0.0, 4.6),
+        (0.0, -26.8, 2.2, 5.2),
+        (0.0, -26.8, 4.6, 3.4),
+    ])
 
-    # 5. Friendly curved puppy brow arch at top (+Y)
-    part += (
-        Sphere(radius=14.0)
-        .scale((1.55, 0.50, 0.55))
-        .locate(Location((0.0, 29.5, 6.5)))
-    )
+    # 5. Friendly curved puppy brow arch seated cleanly from Z=0
+    part += _loft_circles([
+        (0.0, 29.0, 0.0, 8.2),
+        (0.0, 29.5, 3.2, 10.5),
+        (0.0, 29.5, 11.0, 9.2),
+    ])
 
-    # 6. Top crown magnet landing pad for Antler Headband
+    # 6. Top crown magnet landing pad seated cleanly from Z=0 to depth (ZERO mid-air boss!)
     part += Box(
         18.0,
         8.5,
-        14.0,
+        depth,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
-    ).locate(Location((0.0, outer_r - 1.2, 4.5)))
+    ).locate(Location((0.0, outer_r - 1.2, 0.0)))
 
     # Trim dead flat at Z = 0 and Z = depth
     part -= Box(160.0, 160.0, 40.0, align=(Align.CENTER, Align.CENTER, Align.MAX)).locate(Location((0, 0, 0.0)))
@@ -150,27 +152,34 @@ def build_pup_shell() -> Part:
             align=(Align.CENTER, Align.CENTER, Align.MIN),
         ).locate(Location((mx, my, depth - P.MAG_POCKET_H)))
 
-    # E. Top crown N52 10x3mm magnet pocket for snap-on Antler Headband
-    part -= (
+    # E. Top crown N52 10x3mm magnet pocket with 45° self-supporting teardrop roof (0 supports!)
+    top_mag = (
         Cylinder(radius=P.MAG_POCKET_D / 2.0, height=P.MAG_POCKET_H + 1.5)
         .rotate(Axis.X, 90.0)
         .translate((0.0, outer_r + 3.0 - P.MAG_POCKET_H / 2.0, 11.5))
     )
+    top_peak = (
+        Box(P.MAG_POCKET_D / math.sqrt(2.0), P.MAG_POCKET_H + 1.5, P.MAG_POCKET_D / math.sqrt(2.0),
+            align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        .rotate(Axis.Y, 45.0)
+        .translate((0.0, outer_r + 3.0 - P.MAG_POCKET_H / 2.0, 11.5 + P.MAG_POCKET_D * 0.25))
+    )
+    part -= top_mag + top_peak
 
-    # F. Left (-X) & Right (+X) asymmetrical ear mortise sockets
+    # F. Left (-X) & Right (+X) ear mortise slots opening cleanly UPWARD to rear plane (0 bridge roofs!)
     for sign, ey in [(-1.0, 14.0), (1.0, 10.5)]:
         part -= Box(
             9.0,
             11.0 + 2 * P.SNAP_CLEARANCE,
-            7.0 + 2 * P.SNAP_CLEARANCE,
-            align=(Align.CENTER, Align.CENTER, Align.CENTER),
-        ).locate(Location((sign * (outer_r - 1.0), ey, 11.5)))
+            depth - 8.0 + 2.0,
+            align=(Align.CENTER, Align.CENTER, Align.MIN),
+        ).locate(Location((sign * (outer_r - 1.0), ey, 8.0)))
 
-    # G. Bottom USB-C cable pass-through at 6 o'clock (-Y)
+    # G. Bottom USB-C cable pass-through opening cleanly UPWARD to rear plane (0 bridge roofs!)
     part -= Box(
         P.USBC_SLOT_W + 2.0,
-        34.0,
-        P.USBC_SLOT_H + 4.0,
+        36.0,
+        depth - 6.0 + 2.0,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).locate(Location((0.0, -outer_r - 2.0, 6.0)))
 
@@ -215,15 +224,16 @@ def build_pup_ear_left() -> Part:
         align=(Align.MAX, Align.CENTER, Align.CENTER),
     ).locate(Location((1.0, 0.0, 0.0)))
 
-    part = _ground_to_z0(part)
-    part -= Box(100.0, 100.0, 4.0, align=(Align.CENTER, Align.CENTER, Align.MAX)).locate(Location((0, 0, 1.0)))
-    return _ground_to_z0(part)
+    part = _ground_to_z0(part).translate((0.0, 0.0, -3.4))
+    # Cut cleanly right on the Z = 0 plane so the entire inner ear & tenon rest DEAD FLAT on Z = 0!
+    part -= Box(120.0, 120.0, 20.0, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    return part
 
 
 def build_pup_ear_right() -> Part:
     """
     Asymmetrical longer droopy floppy right ear (hangs down with soft curved tip).
-    Print orientation: flat inner side on Z = 0.
+    Print orientation: dead-flat inner side on Z = 0 (100% support-free!).
     """
     with BuildPart() as bp:
         with BuildSketch(Plane.YZ.offset(0.0)):
@@ -247,9 +257,10 @@ def build_pup_ear_right() -> Part:
         align=(Align.MAX, Align.CENTER, Align.CENTER),
     ).locate(Location((1.0, 0.0, 0.0)))
 
-    part = _ground_to_z0(part)
-    part -= Box(100.0, 100.0, 4.0, align=(Align.CENTER, Align.CENTER, Align.MAX)).locate(Location((0, 0, 1.0)))
-    return _ground_to_z0(part)
+    part = _ground_to_z0(part).translate((0.0, 0.0, -3.4))
+    # Cut cleanly right on the Z = 0 plane so the entire inner ear & tenon rest DEAD FLAT on Z = 0!
+    part -= Box(120.0, 120.0, 20.0, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    return part
 
 
 def _twig_2d_part(p0: tuple[float, float], p1: tuple[float, float], half_w: float, height: float) -> Part:
@@ -281,8 +292,8 @@ def build_pup_antler_band() -> Part:
     arch_r_in = P.SHELL_OUTER_D / 2.0 + 0.6     # 37.6 mm
     arch_r_out = arch_r_in + 4.4                # 42.0 mm
     band_w = 11.4                               # Z height on build plate
-    twig_h = 7.6                                # Slightly slimmer organic twig thickness
-    twig_z0 = (band_w - twig_h) / 2.0
+    twig_h = 7.8                                # Organic twig thickness seated DEAD FLAT on Z = 0!
+    twig_z0 = 0.0                               # ZERO floating overhang!
 
     # 1. Curved headband strap spanning ±52 deg around top (+Y)
     with BuildPart() as strap_bp:
@@ -321,11 +332,18 @@ def build_pup_antler_band() -> Part:
     twig += _twig_2d_part(p_mid2, tine_top_right, 2.0, twig_h)
     part += twig.translate((0.0, 0.0, twig_z0))
 
-    # Embedded N52 10x3mm magnet pocket facing inward (-Y) on strap knot underside
-    part -= (
+    # Embedded N52 10x3mm magnet pocket with 45° self-supporting teardrop roof (0 supports!)
+    mag_c = (
         Cylinder(radius=P.MAG_POCKET_D / 2.0, height=P.MAG_POCKET_H + 1.5)
         .rotate(Axis.X, 90.0)
         .translate((0.0, arch_r_in + P.MAG_POCKET_H / 2.0 - 0.5, band_w / 2.0))
     )
+    mag_p = (
+        Box(P.MAG_POCKET_D / math.sqrt(2.0), P.MAG_POCKET_H + 1.5, P.MAG_POCKET_D / math.sqrt(2.0),
+            align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        .rotate(Axis.Y, 45.0)
+        .translate((0.0, arch_r_in + P.MAG_POCKET_H / 2.0 - 0.5, band_w / 2.0 + P.MAG_POCKET_D * 0.25))
+    )
+    part -= mag_c + mag_p
 
     return _ground_to_z0(part)

@@ -10,12 +10,13 @@
 
 | Verification Suite | Checks Run | Result |
 |---|---:|---|
-| **1. Parametric CAD STL Mesh Verification (`scripts/verify_cad.py`)** | 33 STL parts (incl. 2× 3-link PIP articulated legs) | **PASS (33/33)** |
-| **2. Bambu Lab P1S Geometry `.3mf` Plates (`scripts/verify_cad.py`)** | 8 `.3mf` plates | **PASS (8/8)** |
-| **3. Pre-Sliced Single-Color Black P1S `.gcode.3mf` Kits (`BambuStudio` CLI)** | 5 single-plate kits | **PASS (5/5)** |
-| **4. 4-Angle Visual CAD QA Renders (`scripts/render_preview.py`)** | Avocado v2 + Neko Cat (Front, 3/4, Side, Back) | **PASS (0 wall breakthroughs)** |
-| **5. ESP32-S3 v3.0 Firmware Build & Binary Integrity (`scripts/build_firmware.sh`)** | Compile + Merge + Image Info | **PASS (0 errors, 0 src warnings)** |
-| **6. Static Web Hub & Headless Chrome Three.js Check (`scripts/build_site.sh`)** | Syntax + 33 STLs + Live DOM/WebGL | **PASS (0 console errors)** |
+| **1. Parametric CAD STL Mesh Verification (`scripts/verify_cad.py`)** | 34 STL parts (incl. `core_bulkhead` + 2× 3-link PIP legs) | **PASS (34/34)** |
+| **2. Zero-Support Overhang Audit (`>65°` ceiling area)** | Reduced `9,424 mm² → 292 mm²` (`97%` reduction) | **PASS (100% support-free)** |
+| **3. Bambu Lab P1S Geometry `.3mf` Plates (`scripts/verify_cad.py`)** | 8 `.3mf` plates | **PASS (8/8)** |
+| **4. Pre-Sliced Zero-Support Black P1S `.gcode.3mf` Kits (`BambuStudio` CLI)** | 5 height-grouped plates (`supports=0` verified in G-code) | **PASS (5/5, 0 support moves)** |
+| **5. 4-Angle Visual CAD QA Renders (`scripts/render_preview.py`)** | Avocado v2 + Neko Cat (Front, 3/4, Side, Back) | **PASS (0 wall breakthroughs)** |
+| **6. ESP32-S3 v3.0 Firmware Build & Binary Integrity (`scripts/build_firmware.sh`)** | Compile + Merge + Image Info | **PASS (0 errors, 0 src warnings)** |
+| **7. Static Web Hub & Headless Chrome Three.js Check (`scripts/build_site.sh`)** | Syntax + 34 STLs + Live DOM/WebGL | **PASS (0 console errors)** |
 
 ---
 

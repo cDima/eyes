@@ -110,10 +110,12 @@ def _sculpted_cat_ear(sign: float, z_base: float, z_front: float) -> Part:
     bx = sign * 25.5
     by = 33.5
     with BuildPart() as bp:
-        # Smooth 3D dome-backed ear lofting from rear (z_base) to flat-ish front face (z_front)
+        # Smooth 3D dome-backed ear emerging organically from INSIDE the rounded head dome (Z=9.0)
+        # growing outward at <=42° -> ZERO flat bottom ear shelf, ZERO supports!
         ear_sections = [
-            (z_base,        0.52, bx * 0.90, by * 0.92),
-            (z_base + 5.0,  0.76, bx * 0.95, by * 0.96),
+            (z_base - 7.5,  0.34, bx * 0.72, by * 0.74),
+            (z_base - 2.0,  0.54, bx * 0.84, by * 0.86),
+            (z_base + 4.0,  0.76, bx * 0.93, by * 0.94),
             (z_base + 11.0, 0.96, bx * 0.99, by * 0.99),
             (z_front - 3.5, 1.02, bx,        by),
             (z_front,       0.92, bx,        by),
@@ -250,13 +252,16 @@ def build_cat_shell() -> Part:
     for px, py in ((-11.5, 9.0), (-4.0, 13.5), (4.0, 13.5), (11.5, 9.0)):
         part -= Cylinder(radius=3.0, height=7.0, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate((px, py, -1.0))
 
-    # Bottom USB-C cable pass-through channel at 6 o'clock
-    part -= Box(
-        P.USBC_SLOT_W + 1.8,
-        24.0,
-        P.USBC_SLOT_H + 4.0,
-        align=(Align.CENTER, Align.CENTER, Align.MIN),
-    ).translate((0.0, -37.0, core_front_z - 19.5))
+    # Bottom USB-C cable pass-through channel with 45° self-supporting gable roof (0 supports!)
+    usbc_w = P.USBC_SLOT_W + 1.8
+    usbc_z0 = core_front_z - 19.5
+    usbc_h = P.USBC_SLOT_H + 2.0
+    part -= Box(usbc_w, 24.0, usbc_h, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate((0.0, -37.0, usbc_z0))
+    part -= (
+        Box(usbc_w / math.sqrt(2.0), 24.0, usbc_w / math.sqrt(2.0), align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        .rotate(Axis.Y, 45.0)
+        .translate((0.0, -37.0, usbc_z0 + usbc_h))
+    )
 
     # Rear lower curled-tail kickstand socket (centered at X=0, Y=-22, Z=0..5mm -> horizontal/vertical snap!)
     tail_slot = Box(7.8, 5.6, 8.0, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate((0.0, -23.5, -1.0))

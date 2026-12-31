@@ -71,15 +71,15 @@ def build_cyber_telemetry_shell() -> Part:
     part += foot_bp.part
 
     # --- SUBTRACTIONS ---
-    # A. Precision stepped chamfer around AMOLED gauge window
-    part -= _loft_circles(-0.2, P.BEZEL_APERTURE_D / 2.0 + 2.4, 2.4, P.BEZEL_APERTURE_D / 2.0 + 0.1)
+    # A. Precision stepped chamfer around AMOLED gauge window (42° self-supporting bevel!)
+    part -= _loft_circles(-0.2, P.BEZEL_APERTURE_D / 2.0 + 2.0, 2.4, P.BEZEL_APERTURE_D / 2.0 + 0.1)
     part -= Cylinder(
         radius=P.BEZEL_APERTURE_D / 2.0 + 0.1,
         height=P.SHELL_FRONT_THICK + 3.0,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).locate(Location((0.0, 0.0, 1.8)))
 
-    # B. 12 radial telemetry / clock tick notches etched around front face
+    # B. 12 radial telemetry / clock tick notches etched around front face (0.6mm crisp recessed lines)
     for i in range(12):
         ang = i * 30.0
         rad = math.radians(ang)
@@ -88,12 +88,12 @@ def build_cyber_telemetry_shell() -> Part:
         tick_w = 1.6 if is_cardinal else 1.1
         tr = P.BEZEL_APERTURE_D / 2.0 + 5.2
         part -= (
-            Box(tick_len, tick_w, 1.4, align=(Align.CENTER, Align.CENTER, Align.MIN))
+            Box(tick_len, tick_w, 0.8, align=(Align.CENTER, Align.CENTER, Align.MIN))
             .rotate(Axis.Z, ang)
-            .translate((tr * math.cos(rad), tr * math.sin(rad), -0.3))
+            .translate((tr * math.cos(rad), tr * math.sin(rad), -0.2))
         )
 
-    # C. 24 precision perimeter grip flutes around the outer ring (skip bottom foot zone)
+    # C. 24 precision perimeter grip flutes running cleanly to rear plane (ZERO overhang roof!)
     for i in range(24):
         ang = i * 15.0
         if 225.0 <= ang <= 315.0:
@@ -101,9 +101,9 @@ def build_cyber_telemetry_shell() -> Part:
         rad = math.radians(ang)
         part -= Cylinder(
             radius=1.4,
-            height=depth - 6.0,
+            height=depth,
             align=(Align.CENTER, Align.CENTER, Align.MIN),
-        ).locate(Location(((outer_r + 0.4) * math.cos(rad), (outer_r + 0.4) * math.sin(rad), 4.0)))
+        ).locate(Location(((outer_r + 0.4) * math.cos(rad), (outer_r + 0.4) * math.sin(rad), 3.0)))
 
     # D. Inner bore sliding over Universal Core body
     part -= Cylinder(
@@ -120,7 +120,7 @@ def build_cyber_telemetry_shell() -> Part:
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).locate(Location((0.0, -(inner_r + P.INDEX_KEY_H / 2.0 - 0.5), P.SHELL_FRONT_THICK)))
 
-    # F. 4x N52 10x3mm Magnet pockets on rear rim
+    # F. 4x N52 10x3mm Magnet pockets on rear rim (opening UPWARD -> 0° overhang!)
     for ang_deg in P.CORE_MAG_ANGLES:
         rad = math.radians(ang_deg)
         mx = P.CORE_MAG_RING_R * math.cos(rad)
@@ -131,11 +131,11 @@ def build_cyber_telemetry_shell() -> Part:
             align=(Align.CENTER, Align.CENTER, Align.MIN),
         ).locate(Location((mx, my, depth - P.MAG_POCKET_H)))
 
-    # G. Bottom USB-C cable pass-through through pedestal foot
+    # G. Bottom USB-C cable pass-through opening cleanly UPWARD to rear plane (ZERO bridge roof!)
     part -= Box(
         P.USBC_SLOT_W + 2.0,
-        32.0,
-        P.USBC_SLOT_H + 5.0,
+        34.0,
+        depth - 5.5 + 2.0,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).locate(Location((0.0, -outer_r - 2.0, 5.5)))
 

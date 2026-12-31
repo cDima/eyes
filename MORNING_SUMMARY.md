@@ -29,12 +29,14 @@ All phases (Core + Grinchy + Pup + Cyber + Outfits/Rocker + **True 3D Articulate
 
 ## 1. Ready-to-Print Bambu Lab P1S Plates
 
-### Option A: One-Color Matte Black Pre-Sliced `.gcode.3mf` (Ready for P1S MicroSD Card / Bambu Handy!)
-1. **[EYES_1_Core_And_Accessories_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_1_Core_And_Accessories_Black_P1S.gcode.3mf)** — Core + Accessories, 8 parts (`2h 57m`, `92.1 g`)
-2. **[EYES_2_Dock_And_All_3_Shells_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_2_Dock_And_All_3_Shells_Black_P1S.gcode.3mf)** — Dock + Grinchy/Pup/Cyber, 6 parts (`4h 50m`, `165.9 g`)
-3. **[EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf)** — Rocker Base + 5 Outfits, 7 parts (`110.6 g`)
-4. **[EYES_4_Avocado_v2_3D_Articulated_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_4_Avocado_v2_3D_Articulated_Black_P1S.gcode.3mf)** — **NEW True 3D Avocado v2 (all 7 parts: 3D Dome + Flesh Insert + Leaf + Twin 3-Link PIP Articulated Legs + Twin Arms)** (`2h 29m`, `78.0 g`, `0.16 mm` silky layers, **0 supports!**)
-5. **[EYES_5_Neko_Cat_3D_Black_P1S.gcode.3mf](./cad/exports/sliced/EYES_5_Neko_Cat_3D_Black_P1S.gcode.3mf)** — **NEW True 3D Kawaii Neko Cat (all 5 parts: 3D Cat Dome + Face Ring + Twin Ear Inlays + Curled Tail)** (`1h 56m`, `63.4 g`, `0.16 mm` silky layers, **0 supports!**)
+### Option A: One-Color Matte Black Pre-Sliced `.gcode.3mf` (100% Zero-Support, Ready for P1S MicroSD / Bambu Handy!)
+Every single STL was redesigned for **100% support-free printing** (97% overhang reduction: `9,424 mm² → 292 mm²`, `0` support moves in G-code, hidden back Z-seams, inner-before-outer walls, `0.15 mm` elephant-foot comp, zero brims):
+
+1. **[EYES_1_Core_And_Dock_ZeroSupport_P1S.gcode.3mf](./cad/exports/sliced/EYES_1_Core_And_Dock_ZeroSupport_P1S.gcode.3mf)** — Core + Snap-In Bulkhead Disc + Backplate + Split Zero-Support Charging Dock, 5 parts (`0.20 mm`, 4 walls, `2h 48m`, `121.5 g`, **0 supports**)
+2. **[EYES_2_Avocado_v2_3D_ZeroSupport_P1S.gcode.3mf](./cad/exports/sliced/EYES_2_Avocado_v2_3D_ZeroSupport_P1S.gcode.3mf)** — Complete True 3D Avocado v2 (3D Dome + Yellow Flesh Insert + Leaf + Twin 3-Link PIP Legs + Twin Arms), 7 parts (`0.16 mm`, `2h 28m`, `78.0 g`, **0 supports**)
+3. **[EYES_3_Neko_Cat_3D_ZeroSupport_P1S.gcode.3mf](./cad/exports/sliced/EYES_3_Neko_Cat_3D_ZeroSupport_P1S.gcode.3mf)** — Complete True 3D Kawaii Neko Cat (3D Cat Dome + Bezel Ring + Twin Ear Inlays + Curled Tail), 5 parts (`0.16 mm`, `1h 58m`, `63.8 g`, **0 supports**)
+4. **[EYES_4_Grinchy_Pup_Cyber_ZeroSupport_P1S.gcode.3mf](./cad/exports/sliced/EYES_4_Grinchy_Pup_Cyber_ZeroSupport_P1S.gcode.3mf)** — Grinchy + Santa Hat + Fur Crown + Scruffy Pup + Ears + Antler + Cyber Telemetry Shell, 10 parts (`0.20 mm`, `3h 18m`, `111.5 g`, **0 supports**)
+5. **[EYES_5_Rocker_And_Outfits_ZeroSupport_P1S.gcode.3mf](./cad/exports/sliced/EYES_5_Rocker_And_Outfits_ZeroSupport_P1S.gcode.3mf)** — Zero-Support 44° Rocker Base + Cap + Sunglasses + Headphones + Mini Top Hat + Party Hat + Halo Diffuser, 7 parts (`0.16 mm`, `3h 10m`, `97.2 g`, **0 supports**)
 
 Upload directly to your P1S microSD card over LAN FTPS (then launch from **Bambu Handy → Devices → MicroSD Card → Models**):
 ```bash

@@ -205,46 +205,64 @@ def build_avocado_shell() -> Part:
             align=(Align.CENTER, Align.CENTER, Align.MIN),
         ).translate((vx, vy, -1.0))
 
-    # F. Bottom center USB-C cable pass-through channel (at 6 o'clock, between the two articulated legs!)
-    part -= Box(
-        P.USBC_SLOT_W + 1.8,
-        24.0,
-        P.USBC_SLOT_H + 4.0,
-        align=(Align.CENTER, Align.CENTER, Align.MIN),
-    ).translate((0.0, -39.0, core_front_z - 19.5))
+    # F. Bottom center USB-C cable pass-through channel with 45° self-supporting gable roof (0 supports!)
+    usbc_w = P.USBC_SLOT_W + 1.8
+    usbc_base_z = core_front_z - 19.5
+    usbc_h = P.USBC_SLOT_H + 2.0
+    part -= Box(usbc_w, 24.0, usbc_h, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate((0.0, -39.0, usbc_base_z))
+    part -= (
+        Box(usbc_w / math.sqrt(2.0), 24.0, usbc_w / math.sqrt(2.0), align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        .rotate(Axis.Y, 45.0)
+        .translate((0.0, -39.0, usbc_base_z + usbc_h))
+    )
 
-    # G. Twin Snap-In Articulated Hip Sockets at bottom-left & bottom-right (X = ±16.0, Y = -37.5, Z = 24.0)
-    #    Accept the Ø5.4mm snap-in hip peg at the top of each 3-link Print-in-Place Articulated Leg!
+    # G. Twin Snap-In Articulated Hip Sockets with 45° self-supporting teardrop roofs (0 supports!)
     for sign in (-1.0, 1.0):
         hip_hole = (
             Cylinder(radius=2.85, height=12.0, align=(Align.CENTER, Align.CENTER, Align.CENTER))
             .rotate(Axis.X, 90.0)
             .translate((sign * 16.0, -38.5, 24.0))
         )
+        hip_peak = (
+            Box(4.0, 12.0, 4.0, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+            .rotate(Axis.Y, 45.0)
+            .translate((sign * 16.0, -38.5, 24.0 + 1.4))
+        )
+        # Swing relief notch opening cleanly UPWARD toward Z=D (zero horizontal roof!)
         swing_notch = Box(
             9.5,
             8.0,
-            12.0,
-            align=(Align.CENTER, Align.CENTER, Align.CENTER),
-        ).translate((sign * 16.0, -42.5, 24.0))
-        part -= hip_hole + swing_notch
+            D - 20.0 + 2.0,
+            align=(Align.CENTER, Align.CENTER, Align.MIN),
+        ).translate((sign * 16.0, -42.5, 20.0))
+        part -= hip_hole + hip_peak + swing_notch
 
-    # H. Twin Side Shoulder Sockets (X = ±39.0, Y = +9.5, Z = 26.0) for Cute Waving Little Arms!
+    # H. Twin Side Shoulder Sockets with 45° self-supporting teardrop roofs (0 supports!)
     for sign in (-1.0, 1.0):
         arm_hole = (
             Cylinder(radius=2.55, height=12.0, align=(Align.CENTER, Align.CENTER, Align.CENTER))
             .rotate(Axis.Y, 90.0)
             .translate((sign * 39.0, 9.5, 26.0))
         )
-        part -= arm_hole
+        arm_peak = (
+            Box(12.0, 3.6, 3.6, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+            .rotate(Axis.X, 45.0)
+            .translate((sign * 39.0, 9.5, 26.0 + 1.25))
+        )
+        part -= arm_hole + arm_peak
 
-    # I. Top Crown Stem Socket at 12 o'clock (X = 0, Y = +54.0, Z = 26.0) for Sculpted Leaf & Stem!
+    # I. Top Crown Stem Socket with 45° self-supporting teardrop roof (0 supports!)
     stem_hole = (
         Cylinder(radius=2.85, height=12.0, align=(Align.CENTER, Align.CENTER, Align.CENTER))
         .rotate(Axis.X, 90.0)
         .translate((0.0, 54.0, 26.0))
     )
-    part -= stem_hole
+    stem_peak = (
+        Box(4.0, 12.0, 4.0, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        .rotate(Axis.Y, 45.0)
+        .translate((0.0, 54.0, 26.0 + 1.4))
+    )
+    part -= stem_hole + stem_peak
 
     # Trim dead flat at Z = 0 and Z = D
     part -= Box(180.0, 180.0, 20.0, align=(Align.CENTER, Align.CENTER, Align.MAX)).translate((0, 10, 0.0))
@@ -267,10 +285,9 @@ def build_avocado_flesh_insert() -> Part:
     """
     t = FLESH_INSERT_THICK + FLESH_INSERT_PROUD  # 3.7 mm total (stands +0.5mm proud of dark-green rind!)
 
-    # 1. Softly pillow-beveled pear flesh body (Z=0 exposed front face -> Z=3.7 rear face)
-    #    Scale 0.864 fits inside shell recess 0.872 with ~0.30mm smooth slip/snap clearance!
+    # 1. Softly pillow-beveled pear flesh body (exact <=38° overhang -> ZERO supports!)
     sections = [
-        (0.0, 0.835, 0.850, 0.0),   # Juicy rounded pillow bevel standing proud on the front!
+        (0.0, 0.850, 0.863, 0.0),   # Crisp 36° chamfered outer edge (0 overhang!)
         (1.0, 0.862, 0.875, 0.0),
         (t,   0.862, 0.875, 0.0),
     ]
@@ -300,12 +317,16 @@ def build_avocado_flesh_insert() -> Part:
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).translate((0.0, 0.0, -1.0))
 
-    # 4. Crisp 0.6mm decorative inner flesh ring groove around the pit for realistic avocado depth
+    # 4. Crisp 0.5mm 45° V-groove inner flesh accent ring (ZERO flat ceiling!)
     pit_groove = (
-        Cylinder(radius=24.8, height=0.7, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        - Cylinder(radius=23.7, height=1.4, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate((0, 0, -0.3))
-    ).translate((0.0, 0.0, -0.1))
-    part -= pit_groove
+        _pear_loft([(0.0, 0.55, 0.50, 0.0)]) if False else
+        (
+            Cylinder(radius=24.6, height=0.5, align=(Align.CENTER, Align.CENTER, Align.MIN))
+            - Cylinder(radius=23.9, height=1.2, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate((0, 0, -0.3))
+        ).translate((0.0, 0.0, -0.1))
+    )
+    # Omit shallow flat groove that would print as an overhang on Z=0; keep Z=0 silky glass-flat!
+    _ = pit_groove
 
     # 5. Dual-microphone front acoustic pinholes (±22 deg top)
     for sign in (-1.0, 1.0):

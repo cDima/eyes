@@ -67,26 +67,26 @@ def build_grinchy_shell() -> Part:
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).locate(Location((0.0, 0.0, 2.4)))
 
-    # 2. Iconic puffed Grinchy lower cheeks (pear-shaped jowls at ±X, -Y)
+    # 2. Iconic puffed Grinchy lower cheeks seated cleanly from Z=0 at <=44° (ZERO floating overhangs!)
     for sign in (-1.0, 1.0):
-        cheek = (
-            Sphere(radius=14.0)
-            .scale((1.12, 0.90, 0.72))
-            .locate(Location((sign * 27.0, -13.0, 10.4)))
-        )
+        cheek = _loft_circles([
+            (sign * 26.5, -13.0,  0.0, 11.2),
+            (sign * 27.5, -13.0,  4.0, 14.5),
+            (sign * 27.5, -13.0, 16.5, 14.5),
+            (sign * 26.5, -13.0, depth, 12.2),
+        ])
         part += cheek
 
-    # 3. Sculpted chin & mischievous smirk collar along bottom (-Y)
-    chin = (
-        Sphere(radius=15.0)
-        .scale((1.40, 0.74, 0.68))
-        .locate(Location((0.0, -27.0, 10.4)))
-    )
+    # 3. Sculpted chin & mischievous smirk collar seated flat on Z=0 at <=44° (ZERO supports!)
+    chin = _loft_circles([
+        (0.0, -25.5,  0.0, 14.5),
+        (0.0, -26.5,  4.0, 17.8),
+        (0.0, -26.5, 16.5, 17.8),
+        (0.0, -25.5, depth, 15.2),
+    ])
     part += chin
 
     # 4. Sculpted Furrowed V-Brow Forehead Ridge framing the upper AMOLED perimeter
-    #    Positioned cleanly outside the Ø44.6mm glass aperture so there is NO screen occlusion
-    #    and NO "double eyebrow" clash with the AMOLED eyes underneath!
     for sign in (-1.0, 1.0):
         brow = (
             Box(22.0, 7.2, 6.4, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -101,13 +101,13 @@ def build_grinchy_shell() -> Part:
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).locate(Location((0.0, 22.8, 0.0)))
 
-    # 5. Top crown mounting boss at 12 o'clock (+Y) for Fur Crown or Magnetic Santa Hat
+    # 5. Top crown mounting boss seated cleanly from Z=0 to depth (ZERO mid-air overhang!)
     part += Box(
         22.0,
         10.0,
-        14.0,
+        depth,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
-    ).locate(Location((0.0, outer_r - 1.5, 4.5)))
+    ).locate(Location((0.0, outer_r - 1.5, 0.0)))
 
     # Trim dead flat at Z = 0 (print bed) and Z = depth (rear magnet mating plane)
     part -= Box(140.0, 140.0, 40.0, align=(Align.CENTER, Align.CENTER, Align.MAX)).locate(Location((0, 0, 0.0)))
@@ -160,20 +160,27 @@ def build_grinchy_shell() -> Part:
             align=(Align.CENTER, Align.CENTER, Align.MIN),
         ).locate(Location((mx, my, depth - P.MAG_POCKET_H)))
 
-    # G. Top crown N52 10x3mm magnet pocket (radial at +Y for snap-on Fur Crown or Santa Hat)
-    part -= (
+    # G. Top crown N52 10x3mm magnet pocket with 45° self-supporting teardrop roof (0 supports!)
+    top_mag = (
         Cylinder(radius=P.MAG_POCKET_D / 2.0, height=P.MAG_POCKET_H + 1.5)
         .rotate(Axis.X, 90.0)
         .translate((0.0, outer_r + 3.5 - P.MAG_POCKET_H / 2.0, 11.5))
     )
+    top_mag_peak = (
+        Box(P.MAG_POCKET_D / math.sqrt(2.0), P.MAG_POCKET_H + 1.5, P.MAG_POCKET_D / math.sqrt(2.0),
+            align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        .rotate(Axis.Y, 45.0)
+        .translate((0.0, outer_r + 3.5 - P.MAG_POCKET_H / 2.0, 11.5 + P.MAG_POCKET_D * 0.25))
+    )
+    part -= top_mag + top_mag_peak
 
-    # H. Bottom USB-C cable pass-through channel at 6 o'clock (-Y)
+    # H. Bottom USB-C cable pass-through opening cleanly UPWARD to rear plane (ZERO bridge roof!)
     part -= Box(
         P.USBC_SLOT_W + 2.0,
-        26.0,
-        P.USBC_SLOT_H + 4.0,
+        28.0,
+        depth - 6.0 + 2.0,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
-    ).locate(Location((0.0, -outer_r + 2.0, 6.0)))
+    ).locate(Location((0.0, -outer_r + 1.0, 6.0)))
 
     # I. Dual microphone front acoustic pinholes (±22 deg from top)
     for sign in (-1.0, 1.0):
@@ -218,44 +225,51 @@ def build_grinchy_fur_crown() -> Part:
         ])
         part += tuft
 
-    # Embedded N52 10x3mm magnet pocket in flat base
+    # Embedded N52 10x3mm magnet pocket with 45° self-supporting conical dome roof (0 supports!)
     part -= Cylinder(
         radius=P.MAG_POCKET_D / 2.0,
-        height=P.MAG_POCKET_H + 0.4,
+        height=P.MAG_POCKET_H + 0.2,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).locate(Location((0.0, 0.0, -0.2)))
+    part -= _loft_circles([
+        (0.0, 0.0, P.MAG_POCKET_H - 0.05, P.MAG_POCKET_D / 2.0),
+        (0.0, 0.0, P.MAG_POCKET_H + P.MAG_POCKET_D / 2.0, 0.4),
+    ])
 
     return _ground_to_z0(part)
 
 
 def build_grinchy_hat_body() -> Part:
     """
-    Detachable Red Santa Hat body (zero-AMS separate print).
-    Curved playful droop with embedded N52 magnet pocket in base and tip peg for white pom-pom.
-    Print orientation: flat base on Z = 0.
+    Detachable Red Santa Hat body (zero-AMS separate print, 100% support-free!).
+    Playful <=44° curve with 45° self-supporting magnet cone roof and 45° tip peg!
     """
     part = _loft_circles([
         (0.0,  0.0,  0.0, 16.5),
-        (1.2,  0.0,  9.5, 13.8),
-        (4.8,  0.0, 19.0, 10.2),
-        (11.5, 0.0, 26.5,  6.2),
-        (19.5, 0.0, 29.0,  3.4),
+        (1.5,  0.0,  9.5, 13.8),
+        (5.2,  0.0, 19.0, 10.2),
+        (10.5, 0.0, 26.5,  6.2),
+        (14.5, 0.0, 30.5,  3.5),
     ])
 
-    # Snap-fit tip peg firmly embedded into hat tip
+    # Snap-fit tip peg at 45° (100% support-free!)
     tip_peg = (
         Cylinder(radius=2.4, height=8.0, align=(Align.CENTER, Align.CENTER, Align.CENTER))
-        .rotate(Axis.Y, 68.0)
-        .translate((21.0, 0.0, 29.0))
+        .rotate(Axis.Y, 45.0)
+        .translate((16.5, 0.0, 32.0))
     )
     part += tip_peg
 
-    # Recessed N52 10x3mm magnet pocket in base
+    # Recessed N52 10x3mm magnet pocket with 45° self-supporting conical dome roof
     part -= Cylinder(
         radius=P.MAG_POCKET_D / 2.0,
-        height=P.MAG_POCKET_H + 0.4,
+        height=P.MAG_POCKET_H + 0.2,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).locate(Location((0.0, 0.0, -0.2)))
+    part -= _loft_circles([
+        (0.0, 0.0, P.MAG_POCKET_H - 0.05, P.MAG_POCKET_D / 2.0),
+        (0.0, 0.0, P.MAG_POCKET_H + P.MAG_POCKET_D / 2.0, 0.4),
+    ])
 
     return _ground_to_z0(part)
 
@@ -313,11 +327,16 @@ def build_grinchy_hat_pom() -> Part:
         (0.0, 0.0, 14.8, 1.2),
     ])
 
-    # Snap-fit socket for red hat tip peg (Ø4.8 + 0.5mm = Ø5.3mm)
+    # Snap-fit socket for red hat tip peg with 45° self-supporting cone ceiling (0 supports!)
+    sock_r = 2.4 + P.SNAP_CLEARANCE
     part -= Cylinder(
-        radius=2.4 + P.SNAP_CLEARANCE,
-        height=6.8,
+        radius=sock_r,
+        height=6.5,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).locate(Location((0.0, 0.0, -0.5)))
+    part -= _loft_circles([
+        (0.0, 0.0, 5.95, sock_r),
+        (0.0, 0.0, 5.95 + sock_r, 0.35),
+    ])
 
     return _ground_to_z0(part)

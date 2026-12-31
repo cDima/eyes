@@ -22,7 +22,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from build123d import Color, Mesher, Part, export_stl  # noqa: E402
 from cad import params as P  # noqa: E402
-from cad.core.universal_core import build_core_backplate, build_core_body  # noqa: E402
+from cad.core.universal_core import build_core_backplate, build_core_body, build_core_bulkhead  # noqa: E402
 from cad.shells.charging_dock import (  # noqa: E402
     build_charging_dock_base,
     build_charging_dock_cap,
@@ -87,12 +87,22 @@ PART_SPECS: Dict[str, dict] = {
     "core_body": {
         "builder": build_core_body,
         "group": "core",
-        "label": "Universal Core Chassis",
+        "label": "Universal Core Chassis (Zero-Support)",
         "filament": "Matte Charcoal PLA",
         "color": "#2A2E35",
         "assembly_pos": [0.0, 0.0, 0.0],
         "assembly_rot_deg": [0.0, 180.0, 0.0],
         "explode_offset": [0.0, 0.0, 0.0],
+    },
+    "core_bulkhead": {
+        "builder": build_core_bulkhead,
+        "group": "core",
+        "label": "Core Anti-Puncture LiPo Bulkhead Disc",
+        "filament": "Matte Charcoal PLA",
+        "color": "#343A44",
+        "assembly_pos": [0.0, 0.0, -12.8],
+        "assembly_rot_deg": [0.0, 180.0, 0.0],
+        "explode_offset": [0.0, 0.0, -14.0],
     },
     "core_backplate": {
         "builder": build_core_backplate,
@@ -207,20 +217,20 @@ PART_SPECS: Dict[str, dict] = {
     "charging_dock_base": {
         "builder": build_charging_dock_base,
         "group": "dock",
-        "label": "Universal Weighted Charging Dock",
+        "label": "Universal Charging Dock Cradle (Zero-Support)",
         "filament": "Matte Charcoal PLA",
         "color": "#1E2228",
-        "assembly_pos": [0.0, -56.0, -14.0],
+        "assembly_pos": [0.0, -48.0, -14.0],
         "assembly_rot_deg": [-90.0, 0.0, 0.0],
-        "explode_offset": [0.0, -30.0, -8.0],
+        "explode_offset": [0.0, -26.0, -8.0],
     },
     "charging_dock_cap": {
         "builder": build_charging_dock_cap,
         "group": "dock",
-        "label": "Dock Ballast Chamber Cap",
+        "label": "Dock Weighted Ballast Tray (Open-Top)",
         "filament": "Matte Charcoal PLA",
         "color": "#181B20",
-        "assembly_pos": [0.0, -58.8, -14.0],
+        "assembly_pos": [0.0, -56.5, -14.0],
         "assembly_rot_deg": [-90.0, 0.0, 0.0],
         "explode_offset": [0.0, -52.0, -8.0],
     },
@@ -424,10 +434,11 @@ PART_SPECS: Dict[str, dict] = {
 # Each entry maps plate filename -> list of (part_key, plate_x_mm, plate_y_mm)
 PLATE_LAYOUTS: Dict[str, List[Tuple[str, float, float]]] = {
     "plate1_core_and_dock_charcoal.3mf": [
-        ("core_body", -52.0, -48.0),
-        ("core_backplate", 52.0, -48.0),
-        ("charging_dock_base", -42.0, 52.0),
-        ("charging_dock_cap", 56.0, 52.0),
+        ("core_body", -58.0, -56.0),
+        ("core_backplate", 58.0, -56.0),
+        ("core_bulkhead", 0.0, -4.0),
+        ("charging_dock_base", -54.0, 58.0),
+        ("charging_dock_cap", 54.0, 58.0),
     ],
     "plate2_grinchy_green.3mf": [
         ("grinchy_shell", -20.0, 0.0),

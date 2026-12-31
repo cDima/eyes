@@ -26,10 +26,11 @@ if [[ $# -ge 3 ]]; then
   FILES=("$3")
 else
   FILES=(
-    "$SLICED_DIR/EYES_1_Core_And_Accessories_Black_P1S.gcode.3mf"
-    "$SLICED_DIR/EYES_2_Dock_And_All_3_Shells_Black_P1S.gcode.3mf"
-    "$SLICED_DIR/EYES_3_Phase2_Accessories_Rocker_Black_P1S.gcode.3mf"
-    "$SLICED_DIR/EYES_4_Avocado_Standing_Black_P1S.gcode.3mf"
+    "$SLICED_DIR/EYES_1_Core_And_Dock_ZeroSupport_P1S.gcode.3mf"
+    "$SLICED_DIR/EYES_2_Avocado_v2_3D_ZeroSupport_P1S.gcode.3mf"
+    "$SLICED_DIR/EYES_3_Neko_Cat_3D_ZeroSupport_P1S.gcode.3mf"
+    "$SLICED_DIR/EYES_4_Grinchy_Pup_Cyber_ZeroSupport_P1S.gcode.3mf"
+    "$SLICED_DIR/EYES_5_Rocker_And_Outfits_ZeroSupport_P1S.gcode.3mf"
   )
 fi
 

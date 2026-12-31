@@ -79,12 +79,14 @@ def build_acc_sunglasses() -> Part:
         part += Box(11.0, 4.4, frame_t, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate(
             (sign * 26.0, 4.0, 0.0)
         )
-        # Rear bezel-lip retention hook clips extending backward (+Z) to hug bezel edge
+        # Rear bezel-lip retention hook clips extending backward (+Z) with 45° self-supporting lip!
         hook_stem = Box(3.0, 4.4, 9.0, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate(
             (sign * 30.0, 4.0, frame_t - 0.5)
         )
-        hook_lip = Box(4.5, 4.4, 2.4, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate(
-            (sign * 28.8, 4.0, frame_t + 6.8)
+        hook_lip = (
+            Box(2.8, 4.4, 2.8, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+            .rotate(Axis.Y, sign * 45.0)
+            .translate((sign * 28.6, 4.0, frame_t + 7.2))
         )
         part += hook_stem + hook_lip
 
@@ -122,14 +124,11 @@ def build_acc_headphones_band() -> Part:
     # 2. Cushioned top headband pad accent at 12 o'clock (+Y)
     part += _rounded_rect(28.0, 6.2, 2.5, band_w).translate((0.0, arch_r_out + 0.5, 0.0))
 
-    # 3. Twin circular over-ear headphone cups on left (-X) and right (+X)
+    # 3. Twin circular over-ear headphone cups on left (-X) and right (+X), ALL seated flat on Z=0!
     for sign in (-1.0, 1.0):
-        # Outer cup housing (extruded oval/rounded block along X, cleanly flat on Z=0)
-        cup_outer = _rounded_rect(12.0, 26.0, 5.2, band_w).translate((sign * (arch_r_out + 3.2), 1.5, 0.0))
-        # Soft ear cushion rim facing inward toward shell
-        cushion = _rounded_rect(5.5, 22.0, 2.4, band_w - 1.6, z0=0.8).translate((sign * (arch_r_in + 1.5), 1.5, 0.0))
-        # Side studio detail ring boss on outside of cup
-        detail = _rounded_rect(3.0, 14.0, 1.2, band_w - 3.0, z0=1.5).translate((sign * (arch_r_out + 9.2), 1.5, 0.0))
+        cup_outer = _rounded_rect(12.0, 26.0, 5.2, band_w, z0=0.0).translate((sign * (arch_r_out + 3.2), 1.5, 0.0))
+        cushion = _rounded_rect(5.5, 22.0, 2.4, band_w - 0.8, z0=0.0).translate((sign * (arch_r_in + 1.5), 1.5, 0.0))
+        detail = _rounded_rect(3.0, 14.0, 1.2, band_w - 1.6, z0=0.0).translate((sign * (arch_r_out + 9.2), 1.5, 0.0))
         part += cup_outer + cushion + detail
 
     # Keep top and bottom flat & clean
@@ -166,12 +165,16 @@ def build_acc_mini_top_hat() -> Part:
     # 4. Recessed top crown dish (classic silhouette detail)
     part -= Cylinder(radius=12.6, height=1.6, align=(Align.CENTER, Align.CENTER, Align.MIN)).translate((0, 0, 27.8))
 
-    # 5. Embedded N52 10x3mm magnet pocket in flat underside
+    # 5. Embedded N52 10x3mm magnet pocket with 45° self-supporting conical dome ceiling (0 supports!)
     part -= Cylinder(
         radius=P.MAG_POCKET_D / 2.0,
-        height=P.MAG_POCKET_H + 0.4,
+        height=P.MAG_POCKET_H + 0.2,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).translate((0.0, 0.0, -0.2))
+    part -= _loft_circles([
+        (0, 0, P.MAG_POCKET_H - 0.05, P.MAG_POCKET_D / 2.0),
+        (0, 0, P.MAG_POCKET_H + P.MAG_POCKET_D / 2.0, 0.4),
+    ])
 
     return _ground_to_z0(part)
 
@@ -179,7 +182,7 @@ def build_acc_mini_top_hat() -> Part:
 def build_acc_party_hat() -> Part:
     """
     Festive fluted Party Hat cone with scalloped rim, top pom bobble,
-    and embedded N52 10x3mm magnet pocket in the base.
+    and embedded N52 10x3mm magnet pocket (45° self-supporting cone ceiling!).
     Print orientation: flat base on Z = 0 (100% support-free!).
     """
     # 1. Crisp tall festive cone
@@ -187,7 +190,7 @@ def build_acc_party_hat() -> Part:
         (0, 0,  0.0, 17.5),
         (0, 0,  4.0, 16.2),
         (0, 0, 22.0,  8.2),
-        (0, 0, 34.0,  2.6),
+        (0, 0, 33.5,  3.2),
     ])
 
     # 2. Scalloped festive base collar (10 overlapping rounded beads around bottom)
@@ -197,21 +200,25 @@ def build_acc_party_hat() -> Part:
             (16.6 * math.cos(ang), 16.6 * math.sin(ang), 0.0)
         )
 
-    # 3. Top festive bobble (smooth lofted sphere—zero tangent pole artifacts!)
+    # 3. Top festive bobble (strict <=44° self-supporting flare — zero droop!)
     part += _loft_circles([
-        (0, 0, 32.5, 2.5),
-        (0, 0, 35.0, 5.2),
-        (0, 0, 38.0, 5.4),
+        (0, 0, 32.5, 3.0),
+        (0, 0, 35.5, 5.4),
+        (0, 0, 38.2, 5.4),
         (0, 0, 40.8, 3.2),
         (0, 0, 41.8, 1.0),
     ])
 
-    # 4. Embedded N52 10x3mm magnet pocket in flat underside
+    # 4. Embedded N52 10x3mm magnet pocket with 45° self-supporting conical dome ceiling (0 supports!)
     part -= Cylinder(
         radius=P.MAG_POCKET_D / 2.0,
-        height=P.MAG_POCKET_H + 0.4,
+        height=P.MAG_POCKET_H + 0.2,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     ).translate((0.0, 0.0, -0.2))
+    part -= _loft_circles([
+        (0, 0, P.MAG_POCKET_H - 0.05, P.MAG_POCKET_D / 2.0),
+        (0, 0, P.MAG_POCKET_H + P.MAG_POCKET_D / 2.0, 0.4),
+    ])
 
     return _ground_to_z0(part)
 
